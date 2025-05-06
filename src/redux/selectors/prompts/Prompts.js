@@ -1,0 +1,1 @@
+export const promptsSelector = state => state?.prompts
