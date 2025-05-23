@@ -59,7 +59,7 @@ const Sidebar = ({ isOpen, toggle }) => {
           </ul>
         </nav>
         <div className="flex flex-col w-full gap-2">
-        <button className="cursor-pointer flex items-center px-4 py-3 gap-2 hover:text-[#5d7fef]  text-md  text-[#b3b3b3]">
+        <button disabled className="cursor-pointer flex items-center px-4 py-3 gap-2 hover:text-[#5d7fef]  text-md  text-[#b3b3b3]">
             <SettingsRoundedIcon sx={{ fontSize: 24 }} />
             <span>Settings</span>
           </button>

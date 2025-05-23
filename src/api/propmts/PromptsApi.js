@@ -7,6 +7,9 @@ export const PromptsApi = {
     getAll(params) {
         return axiosClient.get(`${Urls?.GET_ALL_PROMPTS}`, { params });
     },
+    getPrompt(params) {
+        return axiosClient.get(`${Urls?.GET_PROMPT}${params?.chatId}`);
+    },
     // update(params) {
     //     return axiosClient.put(`${Urls?.UPDATE_SUBSCRIPTION}`,params);
     // },

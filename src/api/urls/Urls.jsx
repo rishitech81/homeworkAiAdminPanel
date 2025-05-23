@@ -14,11 +14,13 @@ export const Urls={
 
 
     // Prompts
-    GET_ALL_PROMPTS:"ai/get-prompt",
+    GET_ALL_PROMPTS:"/ai/get-prompt",
+    GET_PROMPT:"/ai/get?chatId=",
 
     // Users
     GET_ALL_USERS: '/user/get-all',
-    SINGLE_GET_USERS: '/users',
+    SINGLE_GET_USERS: '/user/get?userId=',
     UPDATE_USER_STATUS:'/user/update-status',
-    DOWNLOAD_USERS:'/user/download'
+    DOWNLOAD_USERS:'/user/download',
+    GET_FILTERED_TAB_DETAILS:'/user/get-details?userId='
 }

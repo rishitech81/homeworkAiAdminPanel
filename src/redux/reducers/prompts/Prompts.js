@@ -9,6 +9,9 @@ const Prompts = createSlice({
         getAll: (state) => {
             state.isFetching = true
         },
+        get: (state) => {
+            state.isFetching = true
+        },
         create: (state) => {
             console.log("called")
             state.isFetching = true

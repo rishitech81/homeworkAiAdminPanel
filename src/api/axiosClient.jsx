@@ -1,7 +1,7 @@
 import axios from "axios";
 // import { useNavigate } from "react-router";
 const axiosClient = axios.create({
-  baseURL: "http://3.110.50.120:5000/api",
+  baseURL: import.meta.env.VITE_API_BASE_URL,
   // baseURL: "http://65.2.177.229:5000/api",
   headers: {
     "Content-Type": "application/json; charset=utf-8",

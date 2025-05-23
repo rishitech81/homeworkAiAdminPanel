@@ -19,7 +19,7 @@ export default function AccountMenu({isOpenConfirmation,isOpenChangePassword}) {
  
   const [anchorEl, setAnchorEl] = React.useState(null);
   const open = Boolean(anchorEl);
-  
+  const {getAuthData}=useAuth()
   const navigate=useNavigate()
   const handleClick = (event) => {
     setAnchorEl(event.currentTarget);
@@ -27,10 +27,9 @@ export default function AccountMenu({isOpenConfirmation,isOpenChangePassword}) {
   const handleClose = () => {
     setAnchorEl(null);
   };
-  // const handleLogout=()=>{
-  //   logout()
-  //   navigate("/")
-  // }
+  React.useEffect(()=>{
+    console.log("getAuthData:",getAuthData())
+  },[getAuthData])
   
   return (
     <React.Fragment>
@@ -46,7 +45,7 @@ export default function AccountMenu({isOpenConfirmation,isOpenChangePassword}) {
             aria-haspopup="true"
             aria-expanded={open ? 'true' : undefined}
           >
-            <Avatar sx={{ width: 36, height: 36 }}>A</Avatar>
+            <Avatar sx={{ width: 36, height: 36,textTransform:"uppercase" }}>{getAuthData()?.name?.charAt(0)}</Avatar>
           </IconButton>
         </Tooltip>
       </Box>
@@ -100,7 +99,7 @@ export default function AccountMenu({isOpenConfirmation,isOpenChangePassword}) {
           </ListItemIcon>
           Change Password
         </MenuItem>
-        <MenuItem onClick={handleClose}>
+        <MenuItem disabled onClick={handleClose}>
           <ListItemIcon>
             <Settings fontSize="small" />
           </ListItemIcon>

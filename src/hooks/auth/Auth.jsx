@@ -28,6 +28,10 @@ export const AuthProvider = ({ children }) => {
     setIsLoggedIn(false);
   };
 
+  const getAuthData = () => {
+    return selector?.data;
+  };
+
   useEffect(() => {
     const handleStorageChange = () => {
       // if(selector?.data?.accessToken){
@@ -41,7 +45,7 @@ export const AuthProvider = ({ children }) => {
   }, []);
 
   return (
-    <AuthContext.Provider value={{ isLoggedIn, login, logout }}>
+    <AuthContext.Provider value={{ isLoggedIn, login, logout,getAuthData }}>
       {children}
     </AuthContext.Provider>
   );
