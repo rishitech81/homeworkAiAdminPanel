@@ -41,27 +41,36 @@ const ChatMessage = ({ content, selector }) => {
                     </div>
                     <span className='text-xs font-semibold'>{selector?.data?.data?.User?.name || 'User'}</span>
                 </div>
-                {content?.file&&<img src={content?.file} alt='img' className='w-32 aspect-3/2 rounded-md'/>}
-                {content?.question?<div className="bg-gray-100 p-3 rounded-lg rounded-tl-none shadow-sm w-fit">
+                {content?.file && 
+                    content?.file?.toLowerCase().includes('.pdf') ? 
+                        <a href={content.file} target="_blank" rel="noopener noreferrer" className="px-1 py-1 w-24 flex justify-center items-center rounded-md border text-sm font-semibold border-blue-500">
+                            View PDF
+                        </a>
+                         :
+                        <img src={content?.file} alt='img' className='w-32 aspect-3/2 rounded-md' />
+                        }
+
+
+                {content?.question ? <div className="bg-gray-100 p-3 rounded-lg rounded-tl-none shadow-sm w-fit">
                     <div className="text-gray-800">
                         {/* {formatMessage(question)} */}
                         {content?.question}
                     </div>
-                </div>:
-                <img src={content?.file} alt='img' className='w-18 aspect-3/2 rounded'/>
+                </div> :
+                    <img src={content?.file} alt='img' className='w-18 aspect-3/2 rounded' />
                 }
             </div>
 
             {/* AI Answer */}
             <div className="flex flex-col items-end justify-end w-full gap-2">
                 <div className='flex items-center gap-1'>
-                <span className='text-xs font-semibold'>Digitrix</span>
+                    <span className='text-xs font-semibold'>Digitrix</span>
                     <div className="h-6 w-6 rounded-full bg-transparent backdrop-blur-sm  flex items-center justify-center">
                         <span className="text-sm font-medium bg-clip-text text-[#60B5FF] uppercase">
-                            <SmartToy sx={{height:18,width:18}} color='#60B5FF'/>
+                            <SmartToy sx={{ height: 18, width: 18 }} color='#60B5FF' />
                         </span>
                     </div>
-                   
+
                 </div>
                 <div className="bg-blue-50 p-3 rounded-lg rounded-tr-none shadow-sm w-fit max-w-[85%] border border-blue-100 relative group">
                     <div className="text-gray-800">

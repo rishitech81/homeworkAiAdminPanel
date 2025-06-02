@@ -234,7 +234,7 @@ export const UsersDetails = () => {
                       <span className="font-semibold">Question: </span>
                       {row?.file ? (
                         row?.file?.toLowerCase().includes('.pdf') ? (
-                          <a href={row.file} target="_blank" rel="noopener noreferrer" className="px-1 py-1 rounded border border-blue-500">
+                          <a href={row.file} target="_blank" rel="noopener noreferrer" className=" ml-2 font-semibold px-2 text-xs py-1 rounded border border-blue-500">
                             View PDF
                           </a>
                         ) : (
