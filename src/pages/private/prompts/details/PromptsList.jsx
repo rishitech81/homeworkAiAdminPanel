@@ -1,24 +1,43 @@
-import { useNavigate, useParams } from "react-router-dom";
+import { useNavigate, useParams, useLocation, useSearchParams } from "react-router-dom";
 import { UsersApi } from "../../../../api/users/UsersApi";
 import { showToast } from "../../../../components/toast/Toast";
 import { useEffect, useState } from "react";
 import { formatDateWithMeridiem } from "../../../../utils/formateDates/FormateDates";
-import {
-  TablePagination,
-  IconButton
-} from "@mui/material";
+import { TablePagination, IconButton } from "@mui/material";
 import { Visibility } from "@mui/icons-material";
 import DataTable from "../../../../components/tables/dataTable/Datatable";
 
+const fileTypeIcons = {
+  pdf: "📄", doc: "📝", docx: "📝", ppt: "📊", pptx: "📊",
+  xls: "📊", xlsx: "📊", csv: "📊", png: "🖼️", jpg: "🖼️",
+  jpeg: "🖼️", gif: "🖼️", mp3: "🎵", wav: "🎵", m4a: "🎵",
+  ogg: "🎵", mp4: "🎥", mov: "🎥", avi: "🎥", txt: "📝",
+  zip: "🗄️", rar: "🗄️"
+};
+
 export const PromptsList = () => {
   const { id } = useParams();
+  const navigate = useNavigate();
+  const location = useLocation();
+  const [searchParams, setSearchParams] = useSearchParams();
   const [isLoading, setIsLoading] = useState(false);
   const [tableData, setTableData] = useState([]);
   const [userDetails, setUserDetails] = useState();
-  const [page, setPage] = useState(0);
-  const [rowsPerPage, setRowsPerPage] = useState(10);
+  
+  // Initialize pagination from URL or use defaults
+  const initialPage = parseInt(searchParams.get('page')) || 0;
+  const initialRowsPerPage = parseInt(searchParams.get('rowsPerPage')) || 10;
+  const [page, setPage] = useState(initialPage);
+  const [rowsPerPage, setRowsPerPage] = useState(initialRowsPerPage);
   const [totalCount, setTotalCount] = useState(0);
-  const navigate = useNavigate();
+
+  // Update URL when pagination changes
+  useEffect(() => {
+    const params = new URLSearchParams();
+    if (page > 0) params.set('page', page);
+    if (rowsPerPage !== 10) params.set('rowsPerPage', rowsPerPage);
+    setSearchParams(params);
+  }, [page, rowsPerPage, setSearchParams]);
 
   // Fetch user details
   const handleGetUserDetails = async () => {
@@ -81,6 +100,16 @@ export const PromptsList = () => {
     setPage(0);
   };
 
+  const getFileTypeIcon = (fileName) => {
+    if (!fileName) return '📄';
+    const extension = fileName.split('.').pop().toLowerCase();
+    return fileTypeIcons[extension] || '📄';
+  };
+
+  const handleNavigateToDetails = (promptId) => {
+    navigate(`/prompts/prompts-lists/details/${promptId}?fromPage=${page}&fromRowsPerPage=${rowsPerPage}`);
+  };
+
   const columns = [
     {
       field: 'createdAt',
@@ -93,50 +122,29 @@ export const PromptsList = () => {
       headerName: 'Content',
       width: 300,
       renderCell: ({ row }) => {
-        const content = row?.chatContent?.[0] || "";
-        // Split content into question and answer
-        const questionIndex = content.indexOf("Question:");
-        const answerIndex = content.indexOf("Answer:");
-        
-        let question = "";
-        let answer = "";
-        
-        if (questionIndex !== -1 && answerIndex !== -1) {
-          question = content.substring(questionIndex + "Question:".length, answerIndex).trim();
-          answer = content.substring(answerIndex + "Answer:".length).trim();
-        } else {
-          // Fallback if the format isn't as expected
-          question = content.length > 50 ? content.substring(0, 50) + '...' : content;
-        }
-    
+        const firstChat = row?.ChatData?.[0] || {};
         return (
           <div className="flex flex-col">
-            
-              <>
-              <div className="flex items-center">
-                      <span className="font-semibold">Question: </span>
-                      {row?.file ? (
-                        row?.file?.toLowerCase().includes('.pdf') ? (
-                          <a href={row.file} target="_blank" rel="noopener noreferrer" className="ml-2 font-semibold px-2 text-xs py-1 rounded border border-blue-500">
-                            View PDF
-                          </a>
-                        ) : (
-                          <img src={row.file} className="w-16 object-cover aspect-3/1 ml-2 rounded" alt="uploaded content" />
-                        )
-                      ) : (
-                        <span>
-                          {row?.question?.length > 50 ? row.question.substring(0, 50) + '...' : row?.question}
-                        </span>
-                      )}
-                    </div>
-                    <div>
-                      <span className="font-semibold">Answer: </span>
-                      {row?.answer?.length > 50 ? row?.answer?.substring(0, 50) + '...' : row?.answer}
-                    </div>
-              </>
-             {/* : 
-              <div className="truncate">{row?.question??""}</div> */}
-            
+            <div className="flex items-center">
+              <span className="font-semibold">Question: </span>
+              {firstChat?.file ? (
+                <span className="ml-2">
+                  {getFileTypeIcon(firstChat.file)} File
+                </span>
+              ) : (
+                <span className="truncate max-w-xs">
+                  {firstChat?.question?.length > 50 ? 
+                    firstChat.question.substring(0, 50) + '...' : 
+                    firstChat?.question || '-'}
+                </span>
+              )}
+            </div>
+            <div className="truncate max-w-xs">
+              <span className="font-semibold">Answer: </span>
+              {firstChat?.answer?.length > 50 ? 
+                firstChat.answer.substring(0, 50) + '...' : 
+                firstChat?.answer || '-'}
+            </div>
           </div>
         );
       }
@@ -147,7 +155,7 @@ export const PromptsList = () => {
       width: 100,
       renderCell: ({ row }) => (
         <IconButton
-          onClick={() => {navigate(`/prompts/prompts-lists/details/${row?.chatId}`)}}
+          onClick={() => handleNavigateToDetails(row.id)}
           size="small"
           color="primary"
         >

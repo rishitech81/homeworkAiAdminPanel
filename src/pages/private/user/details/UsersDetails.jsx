@@ -1,4 +1,4 @@
-import { useNavigate, useParams } from "react-router-dom";
+import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { UsersApi } from "../../../../api/users/UsersApi";
 import { showToast } from "../../../../components/toast/Toast";
 import { useEffect, useState } from "react";
@@ -14,7 +14,6 @@ import {
 } from "@mui/material";
 import { Visibility } from "@mui/icons-material";
 import DataTable from "../../../../components/tables/dataTable/Datatable";
-import { PromptsDetailDialog } from "../../../../components/dialogs/PromptDetailsDialog";
 
 const tabs = [
   { id: 0, label: "Subscriptions", filter: "subscription" },
@@ -22,8 +21,26 @@ const tabs = [
   { id: 2, label: "Subjects", filter: "subject" }
 ];
 
+const fileTypeIcons = {
+  pdf: "📄",
+  docx: "📝",
+  ppt: "📊",
+  pptx: "📊",
+  xlsx: "📊",
+  csv: "📊",
+  png: "🖼️",
+  jpg: "🖼️",
+  jpeg: "🖼️",
+  mp3: "🎵",
+  wav: "🎵",
+  m4a: "🎵",
+  ogg: "🎵"
+};
+
 export const UsersDetails = () => {
   const { id } = useParams();
+  const location = useLocation();
+  const navigate = useNavigate();
   const [isLoading, setIsLoading] = useState(false);
   const [tableData, setTableData] = useState([]);
   const [userDetails, setUserDetails] = useState();
@@ -31,9 +48,17 @@ export const UsersDetails = () => {
   const [page, setPage] = useState(0);
   const [rowsPerPage, setRowsPerPage] = useState(10);
   const [totalCount, setTotalCount] = useState(0);
-  const [isOpenDetailsDialog, setIsOpenDetailsDialog] = useState(false);
-  const [selectedRow, setSelectedRow] = useState(null);
-  const navigate = useNavigate()
+
+  // Get pagination state from URL when coming from Users list
+  const searchParams = new URLSearchParams(location.search);
+  const fromPage = parseInt(searchParams.get('fromPage')) || 0;
+  const fromRowsPerPage = parseInt(searchParams.get('fromRowsPerPage')) || 5;
+
+  // Handle back button - restore previous pagination
+  const handleBack = () => {
+    navigate(`/users?page=${fromPage}&rowsPerPage=${fromRowsPerPage}`);
+  };
+
   // Fetch user details
   const handleGetUserDetails = async () => {
     try {
@@ -69,7 +94,6 @@ export const UsersDetails = () => {
         setTotalCount(response?.data?.totalRows || 0);
       }
       else {
-        // showToast('error', response?.data?.message);
         setTableData([]);
         setTotalCount(0);
       }
@@ -83,15 +107,45 @@ export const UsersDetails = () => {
   };
 
   const handleViewDetails = (row) => {
-    navigate(`/users/prompt-details/${row?.chatId}`)
-    // setSelectedRow(row);
-    // setIsOpenDetailsDialog(true);
+    if (row.ChatData && row.ChatData.length > 0) {
+      const firstChat = row.ChatData[0];
+      navigate(`/users/prompt-details/${firstChat.chatId}?fromUsersPage=${fromPage}&fromUsersRowsPerPage=${fromRowsPerPage}`);
+    }
   };
 
-  // const handleCloseDialog = () => {
-  //   setIsOpenDetailsDialog(false);
-  //   setSelectedRow(null);
-  // };
+  const getFileTypeIcon = (fileName) => {
+    if (!fileName) return '📄';
+    const extension = fileName.split('.').pop().toLowerCase();
+    return fileTypeIcons[extension] || '📄';
+  };
+
+  const renderFilePreview = (fileUrl) => {
+    if (!fileUrl) return null;
+    
+    const extension = fileUrl.split('.').pop().toLowerCase();
+    const icon = getFileTypeIcon(fileUrl);
+    
+    if (['png', 'jpg', 'jpeg'].includes(extension)) {
+      return (
+        <img 
+          src={fileUrl} 
+          className="w-16 object-cover aspect-3/1 ml-2 rounded" 
+          alt="uploaded content" 
+        />
+      );
+    }
+    
+    return (
+      <a 
+        href={fileUrl} 
+        target="_blank" 
+        rel="noopener noreferrer" 
+        className="ml-2 font-semibold px-2 text-xs py-1 rounded border border-blue-500"
+      >
+        {icon} View {extension.toUpperCase()}
+      </a>
+    );
+  };
 
   useEffect(() => {
     handleGetUserDetails();
@@ -124,7 +178,7 @@ export const UsersDetails = () => {
             headerName: 'Title',
             width: 250,
             renderCell: ({ row }) => (
-              <div className="truncate">
+              <div className="truncate capitalize">
                 {row?.Subscription?.title || "N/A"}
               </div>
             )
@@ -182,22 +236,6 @@ export const UsersDetails = () => {
       case 1: // Prompts
       case 2: // Subjects
         baseColumns.push(
-          // {
-          //   field: 'chapterName',
-          //   headerName: 'Chapter',
-          //   width: 250,
-          //   renderCell: ({ row }) => (
-          //     <div className="truncate">
-          //       {row?.chapterName || "N/A"}
-          //     </div>
-          //   )
-          // },
-          // {
-          //   field: 'subject',
-          //   headerName: 'Subject',
-          //   width: 200,
-          //   renderCell: ({ row }) => row?.subject || "N/A"
-          // },
           {
             field: 'createdAt',
             headerName: 'Created Date',
@@ -205,55 +243,45 @@ export const UsersDetails = () => {
             renderCell: ({ row }) => formatDateWithMeridiem(row?.createdAt)
           },
           {
+            field: 'chatCount',
+            headerName: 'Total chats',
+            width: 120,
+            renderCell: ({ row }) => (
+              <span className="text-xs">
+                {row?.ChatData?.length ?? 0}
+              </span>
+            )
+          },
+          {
             field: 'chatContent',
-            headerName: 'Content Preview',
+            headerName: 'First Content Preview',
             width: 300,
             renderCell: ({ row }) => {
-              console.log("row.file:", row?.file, "Type:", typeof row?.file);
-              const content = row?.chatContent?.[0] || "";
-              // Split content into question and answer
-              const questionIndex = content.indexOf("Question:");
-              const answerIndex = content.indexOf("Answer:");
-
-              let question = "";
-              let answer = "";
-
-              if (questionIndex !== -1 && answerIndex !== -1) {
-                question = content.substring(questionIndex + "Question:".length, answerIndex).trim();
-                answer = content.substring(answerIndex + "Answer:".length).trim();
-              } else {
-                // Fallback if the format isn't as expected
-                question = content.length > 50 ? content.substring(0, 50) + '...' : content;
-              }
-
+              const firstChat = row.ChatData?.[0];
+              if (!firstChat) return null;
+              
               return (
                 <div className="flex flex-col">
-
-                  <>
-                    <div className="flex items-center">
-                      <span className="font-semibold">Question: </span>
-                      {row?.file ? (
-                        row?.file?.toLowerCase().includes('.pdf') ? (
-                          <a href={row.file} target="_blank" rel="noopener noreferrer" className=" ml-2 font-semibold px-2 text-xs py-1 rounded border border-blue-500">
-                            View PDF
-                          </a>
-                        ) : (
-                          <img src={row.file} className="w-16 object-cover aspect-3/1 ml-2 rounded" alt="uploaded content" />
-                        )
-                      ) : (
-                        <span>
-                          {row?.question?.length > 50 ? row.question.substring(0, 50) + '...' : row?.question}
-                        </span>
-                      )}
-                    </div>
-                    <div>
+                  <div className="flex items-center">
+                    <span className="font-semibold">Question: </span>
+                    {firstChat.file ? (
+                      renderFilePreview(firstChat.file)
+                    ) : (
+                      <span className="truncate max-w-xs">
+                        {firstChat.question?.length > 50 ? 
+                          firstChat.question.substring(0, 50) + '...' : 
+                          firstChat.question}
+                      </span>
+                    )}
+                  </div>
+                  {firstChat.answer && (
+                    <div className="truncate max-w-xs">
                       <span className="font-semibold">Answer: </span>
-                      {row?.answer?.length > 50 ? row?.answer?.substring(0, 50) + '...' : row?.answer}
+                      {firstChat.answer.length > 50 ? 
+                        firstChat.answer.substring(0, 50) + '...' : 
+                        firstChat.answer}
                     </div>
-                  </>
-                  {/* : 
-                    <div className="truncate">{row?.question??""}</div> */}
-
+                  )}
                 </div>
               );
             }
@@ -276,6 +304,7 @@ export const UsersDetails = () => {
             onClick={() => handleViewDetails(row)}
             size="small"
             color="primary"
+            disabled={!row.ChatData || row.ChatData.length === 0}
           >
             <Visibility fontSize="small" />
           </IconButton>
@@ -288,7 +317,9 @@ export const UsersDetails = () => {
 
   return (
     <div className="h-full">
-      {/* User Header Section */}
+      {/* Back button */}
+      
+
       {/* User Header Section */}
       <div className="min-w-0 flex-1">
         <h1 className="text-2xl/7 font-bold text-gray-900 sm:truncate sm:text-3xl sm:tracking-tight">
@@ -302,12 +333,6 @@ export const UsersDetails = () => {
             </svg>
             {userDetails?.email ?? ""}
           </div>
-          {/* <div className="mt-2 flex items-center text-sm text-gray-500">
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="mr-1.5 size-5 shrink-0 text-gray-400">
-              <path fillRule="evenodd" d="M1.5 4.5a3 3 0 0 1 3-3h1.372c.86 0 1.61.586 1.819 1.42l1.105 4.423a1.875 1.875 0 0 1-.694 1.955l-1.293.97c-.135.101-.164.249-.126.352a11.285 11.285 0 0 0 6.697 6.697c.103.038.25.009.352-.126l.97-1.293a1.875 1.875 0 0 1 1.955-.694l4.423 1.105c.834.209 1.42.959 1.42 1.82V19.5a3 3 0 0 1-3 3h-2.25C8.552 22.5 1.5 15.448 1.5 6.75V4.5Z" clipRule="evenodd" />
-            </svg>
-            {userDetails?.contactNumber ?? ""}
-          </div> */}
           <div className="mt-2 flex items-center text-sm text-gray-500">
             <svg className="mr-1.5 size-5 shrink-0 text-gray-400" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" data-slot="icon">
               <path d="M10.75 10.818v2.614A3.13 3.13 0 0 0 11.888 13c.482-.315.612-.648.612-.875 0-.227-.13-.56-.612-.875a3.13 3.13 0 0 0-1.138-.432ZM8.33 8.62c.053.055.115.11.184.164.208.16.46.284.736.363V6.603a2.45 2.45 0 0 0-.35.13c-.14.065-.27.143-.386.233-.377.292-.514.627-.514.909 0 .184.058.39.202.592.037.051.08.102.128.152Z" />
@@ -355,7 +380,6 @@ export const UsersDetails = () => {
         {/* DataTable with Pagination */}
         <div className="mt-4 w-full">
           <DataTable
-
             columns={getColumns()}
             rows={tableData}
             isLoading={isLoading}
@@ -381,14 +405,6 @@ export const UsersDetails = () => {
           )}
         </div>
       </main>
-
-      {/* Detail Dialog */}
-      {/* {isOpenDetailsDialog&& <PromptsDetailDialog
-        open={isOpenDetailsDialog}
-        onClose={handleCloseDialog}
-        data={selectedRow}
-        type={selectedTab === 1 ? 'prompts' : 'subject'}
-      />} */}
     </div>
   );
 };

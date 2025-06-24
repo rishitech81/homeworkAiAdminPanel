@@ -16,7 +16,7 @@ const Sidebar = ({ isOpen, toggle }) => {
             src={Logo}
             alt="Your Company"
           />
-          <h1 className="text-lg font-bold text-black">ADMIN</h1>
+          <h1 className="text-lg font-bold text-[#fc7c24]">DIGITRIX</h1>
         </div>
 
         <button

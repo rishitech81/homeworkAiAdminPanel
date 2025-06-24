@@ -9,7 +9,7 @@ import Logo from "../../assets/brand/logo.png";
 import { AuthApi } from "../../api/auth/AuthApi";
 import { CircularProgress } from "@mui/material";
 import { Link, useNavigate } from "react-router-dom";
-
+import ForgotPasswordBg from '../../assets/backgrounds/forgot_password.png'
 export const ForgotPassword = () => {
     const [step, setStep] = useState(1);
     const [timer, setTimer] = useState(30);
@@ -244,11 +244,11 @@ export const ForgotPassword = () => {
         <div>
             <div className="flex h-screen">
 
-                <div className="relative hidden w-0 flex-1 lg:block">
+                <div className="relative hidden w-0 flex-1 lg:block bg-transparent">
                     <img
                         className="absolute inset-0 size-full object-cover cursor-pointer"
-                        src="https://img.freepik.com/free-photo/top-view-desk-concept-with-laptop_23-2148482603.jpg?t=st=1744685626~exp=1744689226~hmac=2e7d55cf44119f571e13ce25325f1a78c0a03f4b73f06e1a98ef17fe5d061e13&w=1480"
-                        alt=""
+                        src={ForgotPasswordBg}
+                        alt="bg_img"
                     />
                 </div>
                 <div className="flex flex-1 flex-col justify-center px-4 py-12 sm:px-6 lg:flex-none lg:px-20 xl:px-24">

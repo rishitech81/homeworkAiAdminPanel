@@ -6,6 +6,7 @@ import { Subscription } from "../../pages/private/subscription/Subscription";
 import Prompts from "../../pages/private/prompts/Prompts";
 import PromptDetails from "../../pages/private/prompts/details/PromptDetails";
 import { PromptsList } from "../../pages/private/prompts/details/PromptsList";
+import PrivateNotFound from "../../pages/private/notFound/PrivateNotFound";
 
 export const PrivateRouting = () => {
   return (
@@ -20,6 +21,7 @@ export const PrivateRouting = () => {
        <Route path="/prompts" element={<Prompts />} />
        <Route path="/prompts/prompts-lists/:id" element={<PromptsList />} />
        <Route path="/prompts/prompts-lists/details/:id" element={<PromptDetails />} />
+       <Route path="/*" element={<PrivateNotFound />} />
       {/*<Route path="/settings" element={<Settings />} /> */}
     </Routes>
   );

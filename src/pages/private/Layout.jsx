@@ -70,7 +70,7 @@ const PrivateLayout = ({ children }) => {
   }
 
   return (
-    <div className=" bg-[#f6f7f9] h-screen ma-w-full">
+    <div className=" bg-[#f6f7f9] h-[calc(100vh-76px)] mt-[60px] ma-w-full">
       <Sidebar isOpen={isSidebarOpen} toggle={toggleSidebar} />
       <div
         className={`flex-1 transition-all duration-300 ${
@@ -78,7 +78,7 @@ const PrivateLayout = ({ children }) => {
         }`}
       >
         <Navbar toggleSidebar={toggleSidebar} isOpen={isSidebarOpen} isOpenConfirmation={()=>{setIsOpenConfirmationDialog(true)}} isOpenChangePassword={()=>{setIsOpenChangePassword(true)}}/>
-        <div className={`h-[calc(100%-60px)] bg-[#f6f7f9] overflow-auto p-6 mt-[60px]  ${isSidebarOpen?" ml-0 md:ml-[250px] w-full md:w-[calc(100%-250px)]":"w-full"}`}><PrivateRouting/></div>
+        <div className={`h-[calc(100%-24px)] bg-[#f6f7f9]  overflow-auto p-6  ${isSidebarOpen?" ml-0 md:ml-[250px] w-full md:w-[calc(100%-250px)]":"w-full"}`}><PrivateRouting/></div>
       </div>
       {/* Overlay for mobile when sidebar is open */}
       {isSidebarOpen && isMobile && (

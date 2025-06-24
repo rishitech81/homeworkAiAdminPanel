@@ -1,6 +1,5 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-
 import { Visibility, CloudDownload } from '@mui/icons-material';
 import { formatDateExcelExport, formatDateWithMeridiem } from '../../../utils/formateDates/FormateDates';
 import CustomButtonGroup from '../../../components/buttons/buttonGroup/ButtonGroup';
@@ -8,7 +7,7 @@ import { usersSelector } from '../../../redux/selectors/users/Users';
 import { UsersAction } from '../../../redux/reducers/users/Users';
 import { UsersApi } from '../../../api/users/UsersApi';
 import { showToast } from '../../../components/toast/Toast';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import DataTable from '../../../components/tables/dataTable/Datatable';
 import { Avatar, Chip, FormControlLabel, Switch, TablePagination, TextField } from '@mui/material';
 
@@ -21,46 +20,86 @@ const Users = () => {
   const [isDownloading, setIsDownloading] = useState(false);
   const [selectedUserId, setSelectedUserId] = useState();
   const [filter, setFilter] = useState('all');
-  const [page, setPage] = useState(0);
-  const [rowsPerPage, setRowsPerPage] = useState(5);
   const [searchText, setSearchText] = useState('');
   const [orderBy, setOrderBy] = useState('createdAt');
   const [order, setOrder] = useState('desc');
+  const [debouncedSearchText, setDebouncedSearchText] = useState('');
   const navigate = useNavigate();
+  
+  // Get pagination from URL or use defaults
+  const [searchParams, setSearchParams] = useSearchParams();
+  const initialPage = parseInt(searchParams.get('page')) || 0;
+  const initialRowsPerPage = parseInt(searchParams.get('rowsPerPage')) || 5;
+  const [page, setPage] = useState(initialPage);
+  const [rowsPerPage, setRowsPerPage] = useState(initialRowsPerPage);
+
+  // Update URL when pagination changes (only if values actually changed)
+  useEffect(() => {
+    if (page !== initialPage || rowsPerPage !== initialRowsPerPage) {
+      const params = new URLSearchParams();
+      params.set('page', page);
+      params.set('rowsPerPage', rowsPerPage);
+      setSearchParams(params);
+    }
+  }, [page, rowsPerPage, initialPage, initialRowsPerPage, setSearchParams]);
+
+  // Debounce search input (don't reset page if we have URL params)
+  useEffect(() => {
+    const timerId = setTimeout(() => {
+      setDebouncedSearchText(searchText);
+      if (!searchParams.get('page') && !searchParams.get('rowsPerPage')) {
+        setPage(0);
+      }
+    }, 500);
+
+    return () => {
+      clearTimeout(timerId);
+    };
+  }, [searchText, searchParams]);
 
   // Fetch users when dependencies change
   useEffect(() => {
-    const fetchParams = {
-      page: page + 1,
-      limit: rowsPerPage,
-      ...(searchText && { search: searchText }),
-      filter,
-      sortBy: orderBy,
-      sortOrder: order
-    };
-    dispatch(UsersAction.getAll(fetchParams));
-  }, [page, rowsPerPage, searchText, filter, orderBy, order, dispatch]);
+    if (page >= 0 && rowsPerPage > 0) {
+      const fetchParams = {
+        page: page + 1,
+        limit: rowsPerPage,
+        ...(debouncedSearchText && { search: debouncedSearchText }),
+        filter,
+        sortBy: orderBy,
+        sortOrder: order
+      };
+      dispatch(UsersAction.getAll(fetchParams));
+    }
+  }, [page, rowsPerPage, debouncedSearchText, filter, orderBy, order, dispatch]);
 
   const handleButtonSelect = (selectedIndex) => {
     setFilter(selectedIndex === 0 ? "all" : selectedIndex === 1 ? true : false);
+    if (!searchParams.get('page') && !searchParams.get('rowsPerPage')) {
+      setPage(0);
+    }
+  };
+
+  const handleChangePage = (_, newPage) => {
+    setPage(newPage);
+  };
+
+  const handleChangeRowsPerPage = (e) => {
+    const newRowsPerPage = parseInt(e.target.value, 10);
+    setRowsPerPage(newRowsPerPage);
     setPage(0);
   };
 
-  const handleChangePage = (_, newPage) => setPage(newPage);
-  const handleChangeRowsPerPage = (e) => {
-    setRowsPerPage(parseInt(e.target.value, 10));
-    setPage(0);
-  };
   const handleSearchChange = (e) => {
     setSearchText(e.target.value);
-    setPage(0);
   };
 
-  const handleSort = (field, sortOrder) => {
+  const handleSort = useCallback((field, sortOrder) => {
     setOrderBy(field);
     setOrder(sortOrder);
-    setPage(0);
-  };
+    if (!searchParams.get('page') && !searchParams.get('rowsPerPage')) {
+      setPage(0);
+    }
+  }, [searchParams]);
 
   const handleUpdateActiveStatus = async (userId, isActive) => {
     try {
@@ -72,7 +111,7 @@ const Users = () => {
         const fetchParams = {
           page: page + 1,
           limit: rowsPerPage,
-          ...(searchText && { search: searchText }),
+          ...(debouncedSearchText && { search: debouncedSearchText }),
           filter,
           sortBy: orderBy,
           sortOrder: order
@@ -92,37 +131,48 @@ const Users = () => {
     try {
       setIsDownloading(true);
       const response = await UsersApi.downloadUsers();
-      if (response?.status === 200) {
-        const url = window.URL.createObjectURL(new Blob([response.data]));
+      
+      if (response.data.type === 'application/json') {
+        const jsonData = await response.data.text();
+        const errorData = JSON.parse(jsonData);
+        
+        if (errorData.status === false) {
+          showToast('warning', errorData.message || 'No users found to download');
+        } else {
+          showToast('error', 'Unexpected response format');
+        }
+      }
+      else if (response?.status === 200) {
+        const url = window.URL.createObjectURL(response.data);
         const link = document.createElement('a');
         link.href = url;
         link.setAttribute('download', `users_${formatDateExcelExport(new Date())}.xlsx`);
         document.body.appendChild(link);
         link.click();
         link.parentNode.removeChild(link);
-      } else {
-        showToast('error', response?.data?.message);
+      }
+      else {
+        showToast('error', 'Failed to download users data');
       }
     } catch (error) {
-      showToast('error', error?.response?.data ?? error.message);
+      showToast('error', error?.response?.data?.message || error.message || 'Download failed');
     } finally {
       setIsDownloading(false);
     }
   };
 
   const handleNavigate = (user_id) => {
-    navigate(`/users/${user_id}`);
+    navigate(`/users/${user_id}?fromPage=${page}&fromRowsPerPage=${rowsPerPage}`);
   };
 
-  // Define columns for DataTable
   const columns = [
     {
       field: 'name',
       headerName: 'Name',
       width: 250,
       isSortable: true,
-      sortOptions: ['name', 'email'], // Array of sort options for this column
-      onSortChange: (field, order) => handleSort(field, order),
+      sortOptions: ['name', 'email'],
+      onSortChange: handleSort,
       renderCell: ({ row }) => (
         <div
           className="flex items-center cursor-pointer"
@@ -148,7 +198,7 @@ const Users = () => {
       field: 'useSubscription',
       headerName: 'Subscription',
       width: 150,
-      isSortable: false, // This column should not be sortable
+      isSortable: false,
       renderCell: ({ row }) => (
         <Chip
           label={row.useSubscription ? 'Subscribed' : 'Free'}
@@ -162,7 +212,7 @@ const Users = () => {
       headerName: 'Joining Date',
       width: 150,
       isSortable: true,
-      onSortChange: (field, order) => handleSort(field, order),
+      onSortChange: handleSort,
       renderCell: ({ row }) => formatDateWithMeridiem(row.createdAt)
     },
     {
@@ -170,14 +220,14 @@ const Users = () => {
       headerName: 'Contact',
       width: 120,
       isSortable: true,
-      onSortChange: (field, order) => handleSort(field, order),
+      onSortChange: handleSort,
       renderCell: ({ row }) => row.contactNumber || '-'
     },
     {
       field: 'actions',
       headerName: 'Status',
       width: 120,
-      isSortable: false, // This column should not be sortable
+      isSortable: false,
       renderCell: ({ row }) => (
         <FormControlLabel
           control={

@@ -1,32 +1,208 @@
-import React, { useEffect, useState } from 'react';
-import { SmartToy, Person, Send, Code, ContentCopy } from '@mui/icons-material';
-import { CircularProgress, IconButton, Tooltip } from '@mui/material';
+import React, { useEffect, useRef, useState } from 'react';
+import {
+    SmartToy,
+    ContentCopy,
+    ZoomIn,
+    Slideshow,
+    TableChart,
+    Article,
+    PictureAsPdf,
+    Pause,
+    PlayArrow,
+    Download,
+    InsertDriveFile,
+    MusicNote,
+    Image as ImageIcon
+} from '@mui/icons-material';
+import { CircularProgress, IconButton, Tooltip, LinearProgress } from '@mui/material';
 import { useParams } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import { PromptsAction } from '../../../../redux/reducers/prompts/Prompts';
 import { promptsSelector } from '../../../../redux/selectors/prompts/Prompts';
-import SmartToyIcon from '@mui/icons-material/SmartToy';
+import ReactMarkdown from 'react-markdown';
+import remarkGfm from 'remark-gfm';
+import Logo from "../../../../assets/brand/logo.png"
+
 const ChatMessage = ({ content, selector }) => {
-    // const [questionPart, answerPart] = content.split('Answer:');
-    // const question = questionPart.replace('Question:', '').trim();
-    // const answer = answerPart.trim();
+    // Audio player component with progress bar
+    const AudioPlayer = ({ src }) => {
+        const audioRef = useRef(null);
+        const [isPlaying, setIsPlaying] = useState(false);
+        const [progress, setProgress] = useState(0);
+        const [duration, setDuration] = useState(0);
+        const [currentTime, setCurrentTime] = useState(0);
 
-    const formatMessage = (text) => {
-        return text.split('\n').map((line, i) => {
-            if (line.match(/^```(\w+)?/)) return null;
-            if (line.match(/^```$/)) return null;
-
-            const codeMatch = line.match(/`([^`]+)`/);
-            if (codeMatch) {
-                return (
-                    <code key={i} className="bg-gray-100 px-1.5 py-0.5 rounded font-mono text-sm">
-                        {codeMatch[1]}
-                    </code>
-                );
+        const togglePlayPause = () => {
+            if (isPlaying) {
+                audioRef.current.pause();
+            } else {
+                audioRef.current.play();
             }
+            setIsPlaying(!isPlaying);
+        };
 
-            return <p key={i} className="mb-2 last:mb-0">{line}</p>;
-        });
+        const handleTimeUpdate = () => {
+            setCurrentTime(audioRef.current.currentTime);
+            setProgress((audioRef.current.currentTime / duration) * 100);
+        };
+
+        const handleLoadedMetadata = () => {
+            setDuration(audioRef.current.duration);
+        };
+
+        const formatTime = (time) => {
+            const minutes = Math.floor(time / 60);
+            const seconds = Math.floor(time % 60);
+            return `${minutes}:${seconds < 10 ? '0' : ''}${seconds}`;
+        };
+
+        return (
+            <div className="flex items-center gap-2 bg-gray-100 p-2 rounded-lg w-32">
+                <button
+                    onClick={togglePlayPause}
+                    className="cursor-pointer h-6 w-6 flex justify-center items-center rounded-full bg-blue-100 text-blue-600 hover:bg-blue-200"
+                >
+                    {isPlaying ? <Pause fontSize="10px" /> : <PlayArrow fontSize="10px" />}
+                </button>
+                <div className="flex-1 min-w-0">
+                    <div className="w-full bg-gray-300 rounded-full h-1.5">
+                        <div
+                            className="bg-blue-600 h-1.5 rounded-full"
+                            style={{ width: `${progress}%` }}
+                        ></div>
+                    </div>
+                    <div className="flex justify-between text-xs text-gray-500 mt-1">
+                        <span>{formatTime(currentTime)}</span>
+                        <span>{formatTime(duration)}</span>
+                    </div>
+                </div>
+                <audio
+                    ref={audioRef}
+                    src={src}
+                    onTimeUpdate={handleTimeUpdate}
+                    onLoadedMetadata={handleLoadedMetadata}
+                    onEnded={() => setIsPlaying(false)}
+                />
+            </div>
+        );
+    };
+
+    // Handle file downloads
+    const handleDownload = (url, filename) => {
+        const anchor = document.createElement("a");
+        anchor.href = url;
+        anchor.download = filename; // Suggests a filename for download
+        anchor.target = "_blank";   // Opens in a new tab
+        anchor.rel = "noopener noreferrer";
+        document.body.appendChild(anchor);
+        anchor.click();
+        document.body.removeChild(anchor);
+
+    }
+    // File renderer with direct downloads for office files
+    const renderFile = (fileUrl) => {
+        if (!fileUrl) return null;
+
+        // Check if this is a TTS audio URL
+        if (fileUrl.includes('translate_tts')) {
+            console.log("called here :", fileUrl)
+            return <a href={fileUrl} target="_blank" rel="noopener noreferrer">{fileUrl}</a>;
+        }
+
+        const extension = fileUrl.split('.').pop().toLowerCase().split('?')[0];
+        let fileType, icon;
+
+        switch (extension) {
+            case 'pdf':
+                fileType = 'PDF';
+                icon = <PictureAsPdf fontSize="small" color="error" />;
+                break;
+            case 'doc':
+            case 'docx':
+                fileType = 'DOC';
+                icon = <Article fontSize="small" color="primary" />;
+                break;
+            case 'xlsx':
+            case 'csv':
+                fileType = 'Sheet';
+                icon = <TableChart fontSize="small" color="primary" />;
+                break;
+            case 'ppt':
+            case 'pptx':
+                fileType = 'PPT';
+                icon = <Slideshow fontSize="small" color="primary" />;
+                break;
+            case 'png':
+            case 'jpg':
+            case 'jpeg':
+            case 'gif':
+                fileType = 'Image';
+                icon = <ImageIcon fontSize="small" color="primary" />;
+                return (
+                    <div className="relative group w-32">
+                        <img
+                            src={fileUrl}
+                            alt="Uploaded content"
+                            className="w-full aspect-3/2 rounded-md object-cover border border-gray-200"
+                        />
+                        <a href={fileUrl} target="_blank" rel="noopener noreferrer"
+                            // onClick={() => handleDownload(fileUrl, `image.${extension}`)}
+                            className="absolute inset-0 rounded-md bg-black bg-opacity-0 group-hover:bg-black/40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all duration-200"
+                        >
+                            <ZoomIn fontSize="small" className="text-white" />
+                        </a>
+                    </div>
+                );
+            case 'mp3':
+            case 'wav':
+            case 'm4a':
+            case 'ogg':
+                fileType = 'Audio';
+                icon = <MusicNote fontSize="small" color="primary" />;
+                return <AudioPlayer src={fileUrl} />;
+            default:
+                fileType = extension.toUpperCase();
+                icon = <InsertDriveFile fontSize="small" />;
+        }
+
+        // For office files and others, force download
+        return (
+            <button
+                onClick={() => handleDownload(fileUrl, `file.${extension}`)}
+                className="cursor-pointer px-2 py-1.5 w-32 flex justify-center items-center rounded-md border text-xs font-semibold border-blue-500 hover:bg-blue-50"
+            >
+                {icon}
+                <span className="ml-1">{fileType}</span>
+            </button>
+        );
+    };
+
+    // Process answer text with ReactMarkdown and handle TTS links
+    const processAnswerText = (text) => {
+        if (!text) return 'No answer provided';
+
+        // Extract TTS URLs from the text
+        const ttsUrlRegex = /(https:\/\/translate\.google\.com[^\s]+)/g;
+        const ttsUrls = text.match(ttsUrlRegex) || [];
+
+        // Replace TTS URLs with markdown links
+        // const processedText = text.replace(ttsUrlRegex, (match) => `[TTS Audio](${match})`);
+
+        return (
+            <>
+                <div className="prose prose-sm max-w-none">
+                    <ReactMarkdown remarkPlugins={[remarkGfm]}>
+                        {text}
+                    </ReactMarkdown>
+                </div>
+                {ttsUrls && <a className="cursor-pointer text-blue-500" href={ttsUrls} target="_blank" rel="noopener noreferrer">{ttsUrls}</a>}
+                {/* {ttsUrls.map((url, i) => (
+                    <div key={i} className="mt-2">
+                        <AudioPlayer src={url} />
+                    </div>
+                ))} */}
+            </>
+        );
     };
 
     return (
@@ -34,61 +210,56 @@ const ChatMessage = ({ content, selector }) => {
             {/* User Question */}
             <div className="flex flex-col justify-start max-w-[85%] gap-2">
                 <div className='flex items-center gap-1'>
-                    <div className="h-6 w-6 rounded-full bg-gray-100 backdrop-blur-sm  flex items-center justify-center">
+                    <div className="h-6 w-6 rounded-full bg-gray-100 backdrop-blur-sm flex items-center justify-center">
                         <span className="text-sm font-medium bg-clip-text text-[#60B5FF] uppercase">
                             {selector?.data?.data?.User?.name?.charAt(0) || 'U'}
                         </span>
                     </div>
                     <span className='text-xs font-semibold'>{selector?.data?.data?.User?.name || 'User'}</span>
                 </div>
-                {content?.file && 
-                    content?.file?.toLowerCase().includes('.pdf') ? 
-                        <a href={content.file} target="_blank" rel="noopener noreferrer" className="px-1 py-1 w-24 flex justify-center items-center rounded-md border text-sm font-semibold border-blue-500">
-                            View PDF
-                        </a>
-                         :
-                        <img src={content?.file} alt='img' className='w-32 aspect-3/2 rounded-md' />
-                        }
 
+                {/* Render file based on type */}
+                {content?.file && renderFile(content.file)}
 
-                {content?.question ? <div className="bg-gray-100 p-3 rounded-lg rounded-tl-none shadow-sm w-fit">
-                    <div className="text-gray-800">
-                        {/* {formatMessage(question)} */}
-                        {content?.question}
+                {content?.question && (
+                    <div className="bg-gray-100 p-3 rounded-lg rounded-tl-none shadow-sm w-fit">
+                        <div className="text-gray-800 text-wrap">
+                            {content.question}
+                        </div>
                     </div>
-                </div> :
-                    <img src={content?.file} alt='img' className='w-18 aspect-3/2 rounded' />
-                }
+                )}
             </div>
 
             {/* AI Answer */}
             <div className="flex flex-col items-end justify-end w-full gap-2">
                 <div className='flex items-center gap-1'>
-                    <span className='text-xs font-semibold'>Digitrix</span>
-                    <div className="h-6 w-6 rounded-full bg-transparent backdrop-blur-sm  flex items-center justify-center">
-                        <span className="text-sm font-medium bg-clip-text text-[#60B5FF] uppercase">
-                            <SmartToy sx={{ height: 18, width: 18 }} color='#60B5FF' />
-                        </span>
+                    <span className='text-xs font-semibold text-[#fc7c24]'>Digitrix</span>
+                    <div className="h-6 w-6 rounded-full bg-transparent backdrop-blur-sm flex items-center justify-center">
+                        <img src={Logo} style={{height:18,width:18}}/>
                     </div>
-
                 </div>
-                <div className="bg-blue-50 p-3 rounded-lg rounded-tr-none shadow-sm w-fit max-w-[85%] border border-blue-100 relative group">
-                    <div className="text-gray-800">
-                        {/* {formatMessage(answer)} */}
-                        {content?.answer}
+                <div className="bg-[#fff0e6] p-3 rounded-lg rounded-tr-none shadow-sm max-w-[85%] w-fit border border-blue-100 relative group">
+
+                    <div className="prose prose-sm max-w-full text-gray-800 break-words whitespace-pre-wrap [&_pre]:whitespace-pre-wrap [&_pre]:break-words [&_code]:break-words">
+                        {processAnswerText(content?.answer ?? "No answer provided")}
+
                     </div>
 
-                    {/* Action Buttons - Only show on hover */}
+
                     <div className="absolute -top-3 right-2 opacity-0 group-hover:opacity-100 transition-opacity flex gap-1 bg-white/90 rounded-full p-1 shadow-sm border border-gray-200">
-                        <Tooltip title="Copy code" arrow>
-                            <IconButton size="small" className="text-gray-600 hover:bg-gray-100">
+                        <Tooltip title="Copy" arrow>
+                            <IconButton
+                                size="small"
+                                className="text-gray-600 hover:bg-gray-100"
+                                onClick={() => navigator.clipboard.writeText(content.answer)}
+                            >
                                 <ContentCopy fontSize="small" />
                             </IconButton>
                         </Tooltip>
                     </div>
                 </div>
             </div>
-        </div>
+        </div >
     );
 };
 
@@ -100,10 +271,13 @@ const PromptDetails = () => {
 
     useEffect(() => {
         if (id) {
-            dispatch(PromptsAction?.get({ chatId: id }))
+            dispatch(PromptsAction?.get({ chatId: id }));
         }
     }, [id, dispatch]);
-    useEffect(() => { console.log(selector?.data) }, [selector])
+
+    useEffect(() => {
+        console.log(selector?.data)
+    }, [selector]);
 
     if (selector?.isFetching) {
         return (
@@ -120,7 +294,6 @@ const PromptDetails = () => {
             </div>
         );
     }
-
 
     return (
         <div className="w-full shadow-lg rounded-lg">
@@ -147,22 +320,6 @@ const PromptDetails = () => {
                         <ChatMessage selector={selector} key={`${id}-${index}`} content={content} />
                     ))}
                 </div>
-
-                {/* Input Area */}
-                {/* <div className="border-t border-white/20 p-4 bg-gray-300 backdrop-blur-sm">
-                    <div className="flex items-center gap-2">
-                        <div className="flex-1 bg-white/70 backdrop-blur-sm rounded-full px-4 py-3 shadow-inner border border-white/30">
-                            <input
-                                type="text"
-                                placeholder="Send anything ..."
-                                className="w-full bg-transparent focus:outline-none text-gray-700 placeholder-gray-400"
-                            />
-                        </div>
-                        <button className="cursor-pointer h-12 w-12 rounded-full bg-[#60B5FF] text-white flex items-center justify-center shadow-lg hover:shadow-xl transition-shadow">
-                            <Send />
-                        </button>
-                    </div>
-                </div> */}
             </div>
         </div>
     );
