@@ -2,6 +2,8 @@ import WidgetsRoundedIcon from '@mui/icons-material/WidgetsRounded';
 import PeopleOutlineRoundedIcon from '@mui/icons-material/PeopleOutlineRounded';
 import AssuredWorkloadRoundedIcon from '@mui/icons-material/AssuredWorkloadRounded';
 import ForumIcon from '@mui/icons-material/Forum';
+import SubjectIcon from '@mui/icons-material/Subject';
+import AutoStoriesIcon from '@mui/icons-material/AutoStories';
 export const navItems = [
     {
       path: "/",
@@ -22,6 +24,16 @@ export const navItems = [
       path: "/prompts",
       name: "Prompts",
       icon:<ForumIcon sx={{fontSize:24}}/>
+    },
+    {
+      path: "/subjects",
+      name: "Subjects",
+      icon:<SubjectIcon sx={{fontSize:24}}/>
+    },
+    {
+      path: "/screen-contents",
+      name: "Screen Contents",
+      icon:<AutoStoriesIcon sx={{fontSize:24}}/>
     },
   ];
 

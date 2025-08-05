@@ -90,6 +90,7 @@ const Users = () => {
   };
 
   const handleSearchChange = (e) => {
+    setPage(0)
     setSearchText(e.target.value);
   };
 

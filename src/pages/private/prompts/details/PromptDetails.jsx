@@ -12,7 +12,8 @@ import {
     Download,
     InsertDriveFile,
     MusicNote,
-    Image as ImageIcon
+    Image as ImageIcon,
+    ChevronLeft
 } from '@mui/icons-material';
 import { CircularProgress, IconButton, Tooltip, LinearProgress } from '@mui/material';
 import { useParams } from 'react-router-dom';
@@ -22,6 +23,7 @@ import { promptsSelector } from '../../../../redux/selectors/prompts/Prompts';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import Logo from "../../../../assets/brand/logo.png"
+import { CommonBackButton } from '../../../../components/buttons/BackButton';
 
 const ChatMessage = ({ content, selector }) => {
     // Audio player component with progress bar
@@ -233,7 +235,7 @@ const ChatMessage = ({ content, selector }) => {
             {/* AI Answer */}
             <div className="flex flex-col items-end justify-end w-full gap-2">
                 <div className='flex items-center gap-1'>
-                    <span className='text-xs font-semibold text-[#fc7c24]'>Digitrix</span>
+                    <span className='text-xs font-semibold text-[#fc7c24]'>Assistant</span>
                     <div className="h-6 w-6 rounded-full bg-transparent backdrop-blur-sm flex items-center justify-center">
                         <img src={Logo} style={{height:18,width:18}}/>
                     </div>
@@ -299,7 +301,8 @@ const PromptDetails = () => {
         <div className="w-full shadow-lg rounded-lg">
             {/* Header */}
             <div className="flex justify-between items-center px-4 py-2 bg-[#60B5FF] rounded-t-lg ">
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2 ">
+                    <button onClick={()=>{window.history.back()}} className='cursor-pointer text-white flex justify-center items-center'><ChevronLeft color='white' fontSize='medium'/></button>
                     <div className="h-12 w-12 rounded-full bg-white backdrop-blur-sm border border-white/30 shadow-sm flex items-center justify-center">
                         <span className="text-lg font-medium bg-clip-text text-[#60B5FF] uppercase">
                             {selector?.data?.data?.User?.name?.charAt(0) || 'U'}

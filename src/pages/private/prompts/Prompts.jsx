@@ -21,47 +21,49 @@ const Prompts = () => {
   const prompts = data?.rows || [];
   const totalCount = data?.totalRows || 0;
   const navigate = useNavigate();
-  
-  // Get pagination from URL or use defaults
   const [searchParams, setSearchParams] = useSearchParams();
+
+  // Get initial state from URL search params
   const initialPage = parseInt(searchParams.get('page')) || 0;
   const initialRowsPerPage = parseInt(searchParams.get('rowsPerPage')) || 5;
-  const [page, setPage] = useState(initialPage);
-  const [rowsPerPage, setRowsPerPage] = useState(initialRowsPerPage);
+  const initialSearchText = searchParams.get('search') || '';
+  const initialStartDate = searchParams.get('startDate') || undefined;
+  const initialEndDate = searchParams.get('endDate') || undefined;
 
   // State management
-  const [searchText, setSearchText] = useState('');
-  const [startDate, setStartDate] = useState(undefined);
-  const [endDate, setEndDate] = useState(undefined);
+  const [page, setPage] = useState(initialPage);
+  const [rowsPerPage, setRowsPerPage] = useState(initialRowsPerPage);
+  const [searchText, setSearchText] = useState(initialSearchText);
+  const [startDate, setStartDate] = useState(initialStartDate);
+  const [endDate, setEndDate] = useState(initialEndDate);
 
-  // Update URL when pagination changes (only if values actually changed)
-  useEffect(() => {
-    if (page !== initialPage || rowsPerPage !== initialRowsPerPage) {
-      const params = new URLSearchParams();
-      params.set('page', page);
-      params.set('rowsPerPage', rowsPerPage);
-      setSearchParams(params);
-    }
-  }, [page, rowsPerPage, initialPage, initialRowsPerPage, setSearchParams]);
-
-  // Calculate min/max dates for date inputs
-  const getMinEndDate = () => startDate || undefined;
+  // Date helper functions
   const getMaxStartDate = () => endDate || undefined;
+  const getMinEndDate = () => startDate || undefined;
+
+  // Update URL search params when state changes
+  useEffect(() => {
+    const params = new URLSearchParams();
+    if (page > 0) params.set('page', page);
+    if (rowsPerPage !== 5) params.set('rowsPerPage', rowsPerPage);
+    if (searchText) params.set('search', searchText);
+    if (startDate) params.set('startDate', startDate);
+    if (endDate) params.set('endDate', endDate);
+    setSearchParams(params);
+  }, [page, rowsPerPage, searchText, startDate, endDate, setSearchParams]);
 
   // Fetch prompts when dependencies change
   useEffect(() => {
-    if (page >= 0 && rowsPerPage > 0) {
-      const fetchParams = {
-        page: page + 1,
-        limit: rowsPerPage,
-        ...(searchText && { search: searchText }),
-        ...(startDate && endDate && {
-          startDate: formatDateForAPI(startDate),
-          endDate: formatDateForAPI(endDate)
-        }),
-      };
-      dispatch(PromptsAction.getAll(fetchParams));
-    }
+    const fetchParams = {
+      page: page + 1,
+      limit: rowsPerPage,
+      ...(searchText && { search: searchText }),
+      ...(startDate && endDate && {
+        startDate: formatDateForAPI(startDate),
+        endDate: formatDateForAPI(endDate)
+      }),
+    };
+    dispatch(PromptsAction.getAll(fetchParams));
   }, [page, rowsPerPage, searchText, startDate, endDate, dispatch]);
 
   // Define columns for DataTable
@@ -100,9 +102,7 @@ const Prompts = () => {
       headerName: 'Actions',
       width: 100,
       renderCell: ({ row }) => (
-        <IconButton 
-          onClick={() => navigate(`/prompts/prompts-lists/${row?.userId}?fromPage=${page}&fromRowsPerPage=${rowsPerPage}`)}
-        >
+        <IconButton onClick={() => navigate(`/prompts/prompts-lists/${row?.userId}?${searchParams.toString()}`)}>
           <Visibility fontSize="small" />
         </IconButton>
       )
@@ -112,9 +112,7 @@ const Prompts = () => {
   // Handle search input change
   const handleSearchChange = (e) => {
     setSearchText(e.target.value);
-    if (!searchParams.get('page') && !searchParams.get('rowsPerPage')) {
-      setPage(0);
-    }
+    setPage(0);
   };
 
   // Handle date changes
@@ -125,31 +123,23 @@ const Prompts = () => {
     if (endDate && newStartDate && new Date(endDate) < new Date(newStartDate)) {
       setEndDate(null);
     }
-    if (!searchParams.get('page') && !searchParams.get('rowsPerPage')) {
-      setPage(0);
-    }
+    setPage(0);
   };
 
   const handleEndDateChange = (e) => {
     setEndDate(e.target.value);
-    if (!searchParams.get('page') && !searchParams.get('rowsPerPage')) {
-      setPage(0);
-    }
+    setPage(0);
   };
 
   // Clear date inputs
   const clearStartDate = () => {
     setStartDate(undefined);
-    if (!searchParams.get('page') && !searchParams.get('rowsPerPage')) {
-      setPage(0);
-    }
+    setPage(0);
   };
 
   const clearEndDate = () => {
     setEndDate(undefined);
-    if (!searchParams.get('page') && !searchParams.get('rowsPerPage')) {
-      setPage(0);
-    }
+    setPage(0);
   };
 
   // Handle pagination changes
@@ -161,9 +151,9 @@ const Prompts = () => {
   };
 
   return (
-    <div className="p-4">
+    <div className="">
       <div className="mb-6">
-        <h1 className="text-xl font-semibold text-gray-900">Prompts</h1>
+        <h1 className="text-lg font-semibold text-gray-900">Prompts</h1>
         <p className="text-sm text-gray-600">
           A list of all prompts generated by users including their details and usage statistics.
         </p>

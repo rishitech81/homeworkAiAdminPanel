@@ -27,4 +27,18 @@ export const UsersApi = {
             responseType: "blob", 
           });
     },
+    getFilteredNotes({ userId, subject, chapterName, page = 1, limit = 10, search, startDate, endDate }) {
+        const params = {
+            userId,
+            subject,
+            chapterName,
+            page,
+            limit,
+            ...(search && { search }),
+            ...(startDate && { startDate }),
+            ...(endDate && { endDate })
+        };
+        return axiosClient.get(Urls?.GET_FILTERED_NOTES, { params });
+    },
+    
 }

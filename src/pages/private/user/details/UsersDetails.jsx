@@ -14,6 +14,7 @@ import {
 } from "@mui/material";
 import { Visibility } from "@mui/icons-material";
 import DataTable from "../../../../components/tables/dataTable/Datatable";
+import { CommonBackButton } from "../../../../components/buttons/BackButton";
 
 const tabs = [
   { id: 0, label: "Subscriptions", filter: "subscription" },
@@ -44,19 +45,32 @@ export const UsersDetails = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [tableData, setTableData] = useState([]);
   const [userDetails, setUserDetails] = useState();
-  const [selectedTab, setSelectedTab] = useState(0);
-  const [page, setPage] = useState(0);
-  const [rowsPerPage, setRowsPerPage] = useState(10);
+  
+  // User Details page pagination state
+  const [detailsPage, setDetailsPage] = useState(0);
+  const [detailsRowsPerPage, setDetailsRowsPerPage] = useState(10);
   const [totalCount, setTotalCount] = useState(0);
 
-  // Get pagination state from URL when coming from Users list
+  // Get pagination state from URL
   const searchParams = new URLSearchParams(location.search);
-  const fromPage = parseInt(searchParams.get('fromPage')) || 0;
-  const fromRowsPerPage = parseInt(searchParams.get('fromRowsPerPage')) || 5;
+  
+  // Users list page pagination (coming from parent page)
+  const usersListPage = parseInt(searchParams.get('usersPage')) || 0;
+  const usersListRowsPerPage = parseInt(searchParams.get('usersRowsPerPage')) || 5;
+  
+  // User Details page pagination (current page)
+  const urlDetailsPage = parseInt(searchParams.get('detailsPage')) || 0;
+  const urlDetailsRowsPerPage = parseInt(searchParams.get('detailsRowsPerPage')) || 10;
+  const urlTab = parseInt(searchParams.get('tab')) || 0;
+  
+  // Initialize state from URL params
+  const [selectedTab, setSelectedTab] = useState(urlTab);
+  const [page, setPage] = useState(urlDetailsPage);
+  const [rowsPerPage, setRowsPerPage] = useState(urlDetailsRowsPerPage);
 
   // Handle back button - restore previous pagination
   const handleBack = () => {
-    navigate(`/users?page=${fromPage}&rowsPerPage=${fromRowsPerPage}`);
+    navigate(`/users?page=${usersListPage}&rowsPerPage=${usersListRowsPerPage}`);
   };
 
   // Fetch user details
@@ -106,10 +120,15 @@ export const UsersDetails = () => {
     }
   };
 
-  const handleViewDetails = (row) => {
-    if (row.ChatData && row.ChatData.length > 0) {
-      const firstChat = row.ChatData[0];
-      navigate(`/users/prompt-details/${firstChat.chatId}?fromUsersPage=${fromPage}&fromUsersRowsPerPage=${fromRowsPerPage}`);
+  const handleViewDetails = (row, tab) => {
+    if (tab === 1) {
+      if (row.ChatData && row.ChatData.length > 0) {
+        const firstChat = row.ChatData[0];
+        navigate(`/users/prompt-details/${firstChat.chatId}?usersPage=${usersListPage}&usersRowsPerPage=${usersListRowsPerPage}&fromTab=${selectedTab}`);
+      }
+    }
+    else {
+      navigate(`/users/${id}/subjects/${row.subject}?usersPage=${usersListPage}&usersRowsPerPage=${usersListRowsPerPage}&detailsPage=${page}&detailsRowsPerPage=${rowsPerPage}&tab=${selectedTab}`);
     }
   };
 
@@ -121,25 +140,25 @@ export const UsersDetails = () => {
 
   const renderFilePreview = (fileUrl) => {
     if (!fileUrl) return null;
-    
+
     const extension = fileUrl.split('.').pop().toLowerCase();
     const icon = getFileTypeIcon(fileUrl);
-    
+
     if (['png', 'jpg', 'jpeg'].includes(extension)) {
       return (
-        <img 
-          src={fileUrl} 
-          className="w-16 object-cover aspect-3/1 ml-2 rounded" 
-          alt="uploaded content" 
+        <img
+          src={fileUrl}
+          className="w-16 object-cover aspect-3/1 ml-2 rounded"
+          alt="uploaded content"
         />
       );
     }
-    
+
     return (
-      <a 
-        href={fileUrl} 
-        target="_blank" 
-        rel="noopener noreferrer" 
+      <a
+        href={fileUrl}
+        target="_blank"
+        rel="noopener noreferrer"
         className="ml-2 font-semibold px-2 text-xs py-1 rounded border border-blue-500"
       >
         {icon} View {extension.toUpperCase()}
@@ -159,11 +178,23 @@ export const UsersDetails = () => {
 
   const handleChangePage = (_, newPage) => {
     setPage(newPage);
+    // Update URL with new pagination values
+    navigate(`?usersPage=${usersListPage}&usersRowsPerPage=${usersListRowsPerPage}&detailsPage=${newPage}&detailsRowsPerPage=${rowsPerPage}&tab=${selectedTab}`, { replace: true });
   };
 
   const handleChangeRowsPerPage = (event) => {
-    setRowsPerPage(parseInt(event.target.value, 10));
+    const newRowsPerPage = parseInt(event.target.value, 10);
+    setRowsPerPage(newRowsPerPage);
     setPage(0);
+    // Update URL with new pagination values
+    navigate(`?usersPage=${usersListPage}&usersRowsPerPage=${usersListRowsPerPage}&detailsPage=0&detailsRowsPerPage=${newRowsPerPage}&tab=${selectedTab}`, { replace: true });
+  };
+
+  const handleTabChange = (_, newValue) => {
+    setSelectedTab(newValue);
+    setPage(0);
+    // Update URL with new tab value and reset pagination
+    navigate(`?usersPage=${usersListPage}&usersRowsPerPage=${usersListRowsPerPage}&detailsPage=0&detailsRowsPerPage=${rowsPerPage}&tab=${newValue}`, { replace: true });
   };
 
   // Define columns based on selected tab
@@ -234,7 +265,6 @@ export const UsersDetails = () => {
         break;
 
       case 1: // Prompts
-      case 2: // Subjects
         baseColumns.push(
           {
             field: 'createdAt',
@@ -259,7 +289,7 @@ export const UsersDetails = () => {
             renderCell: ({ row }) => {
               const firstChat = row.ChatData?.[0];
               if (!firstChat) return null;
-              
+
               return (
                 <div className="flex flex-col">
                   <div className="flex items-center">
@@ -268,8 +298,8 @@ export const UsersDetails = () => {
                       renderFilePreview(firstChat.file)
                     ) : (
                       <span className="truncate max-w-xs">
-                        {firstChat.question?.length > 50 ? 
-                          firstChat.question.substring(0, 50) + '...' : 
+                        {firstChat.question?.length > 50 ?
+                          firstChat.question.substring(0, 50) + '...' :
                           firstChat.question}
                       </span>
                     )}
@@ -277,11 +307,39 @@ export const UsersDetails = () => {
                   {firstChat.answer && (
                     <div className="truncate max-w-xs">
                       <span className="font-semibold">Answer: </span>
-                      {firstChat.answer.length > 50 ? 
-                        firstChat.answer.substring(0, 50) + '...' : 
+                      {firstChat.answer.length > 50 ?
+                        firstChat.answer.substring(0, 50) + '...' :
                         firstChat.answer}
                     </div>
                   )}
+                </div>
+              );
+            }
+          }
+        );
+        break;
+
+      case 2: // Subjects
+        baseColumns.push(
+          {
+            field: 'subject',
+            headerName: 'Subject',
+            width: 200,
+            renderCell: ({ row }) => (
+              <div className="truncate capitalize">
+                {row?.subject || "N/A"}
+              </div>
+            )
+          },
+          {
+            field: 'chapters',
+            headerName: 'Chapters',
+            width: 400,
+            renderCell: ({ row }) => {
+              const chapters = row?.chapterName?.map(ch => ch.chapter) || [];
+              return (
+                <div className="truncate capitalize">
+                  {chapters.join(', ')}
                 </div>
               );
             }
@@ -301,10 +359,10 @@ export const UsersDetails = () => {
         width: 100,
         renderCell: ({ row }) => (
           <IconButton
-            onClick={() => handleViewDetails(row)}
+            onClick={() => handleViewDetails(row, selectedTab)}
             size="small"
             color="primary"
-            disabled={!row.ChatData || row.ChatData.length === 0}
+            disabled={selectedTab === 1 ? (!row.ChatData || row.ChatData.length === 0) : (!row?.chapterName || row?.chapterName?.length === 0)}
           >
             <Visibility fontSize="small" />
           </IconButton>
@@ -318,7 +376,7 @@ export const UsersDetails = () => {
   return (
     <div className="h-full">
       {/* Back button */}
-      
+      <CommonBackButton onClick={handleBack} />
 
       {/* User Header Section */}
       <div className="min-w-0 flex-1">
@@ -355,10 +413,7 @@ export const UsersDetails = () => {
         <Box sx={{ bgcolor: 'background.paper', borderRadius: "5px" }}>
           <Tabs
             value={selectedTab}
-            onChange={(_, newValue) => {
-              setSelectedTab(newValue);
-              setPage(0);
-            }}
+            onChange={handleTabChange}
             variant="scrollable"
             scrollButtons="auto"
             allowScrollButtonsMobile

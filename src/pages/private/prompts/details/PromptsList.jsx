@@ -1,43 +1,42 @@
-import { useNavigate, useParams, useLocation, useSearchParams } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import { UsersApi } from "../../../../api/users/UsersApi";
 import { showToast } from "../../../../components/toast/Toast";
 import { useEffect, useState } from "react";
 import { formatDateWithMeridiem } from "../../../../utils/formateDates/FormateDates";
-import { TablePagination, IconButton } from "@mui/material";
+import {
+  TablePagination,
+  IconButton
+} from "@mui/material";
 import { Visibility } from "@mui/icons-material";
 import DataTable from "../../../../components/tables/dataTable/Datatable";
+import { CommonBackButton } from "../../../../components/buttons/BackButton";
+
+
 
 const fileTypeIcons = {
-  pdf: "📄", doc: "📝", docx: "📝", ppt: "📊", pptx: "📊",
-  xls: "📊", xlsx: "📊", csv: "📊", png: "🖼️", jpg: "🖼️",
-  jpeg: "🖼️", gif: "🖼️", mp3: "🎵", wav: "🎵", m4a: "🎵",
-  ogg: "🎵", mp4: "🎥", mov: "🎥", avi: "🎥", txt: "📝",
-  zip: "🗄️", rar: "🗄️"
+  pdf: "📄",
+  docx: "📝",
+  ppt: "📊",
+  pptx: "📊",
+  xlsx: "📊",
+  csv: "📊",
+  png: "🖼️",
+  jpg: "🖼️",
+  jpeg: "🖼️",
+  mp3: "🎵",
+  wav: "🎵",
+  m4a: "🎵",
+  ogg: "🎵"
 };
-
 export const PromptsList = () => {
   const { id } = useParams();
-  const navigate = useNavigate();
-  const location = useLocation();
-  const [searchParams, setSearchParams] = useSearchParams();
   const [isLoading, setIsLoading] = useState(false);
   const [tableData, setTableData] = useState([]);
   const [userDetails, setUserDetails] = useState();
-  
-  // Initialize pagination from URL or use defaults
-  const initialPage = parseInt(searchParams.get('page')) || 0;
-  const initialRowsPerPage = parseInt(searchParams.get('rowsPerPage')) || 10;
-  const [page, setPage] = useState(initialPage);
-  const [rowsPerPage, setRowsPerPage] = useState(initialRowsPerPage);
+  const [page, setPage] = useState(0);
+  const [rowsPerPage, setRowsPerPage] = useState(10);
   const [totalCount, setTotalCount] = useState(0);
-
-  // Update URL when pagination changes
-  useEffect(() => {
-    const params = new URLSearchParams();
-    if (page > 0) params.set('page', page);
-    if (rowsPerPage !== 10) params.set('rowsPerPage', rowsPerPage);
-    setSearchParams(params);
-  }, [page, rowsPerPage, setSearchParams]);
+  const navigate = useNavigate();
 
   // Fetch user details
   const handleGetUserDetails = async () => {
@@ -99,17 +98,55 @@ export const PromptsList = () => {
     setRowsPerPage(parseInt(event.target.value, 10));
     setPage(0);
   };
-
+  const handleNavigateToDetails = (promptId) => {
+    navigate(`/prompts/prompts-lists/details/${promptId}`, {
+      state: {
+        from: location.pathname + location.search,
+        pagination: { page, rowsPerPage }
+      }
+    });
+  };
+  
+  // Add this useEffect to restore state when returning from detail view:
+  useEffect(() => {
+    if (location.state?.pagination) {
+      setPage(location.state.pagination.page);
+      setRowsPerPage(location.state.pagination.rowsPerPage);
+    }
+  }, [location.state]);
   const getFileTypeIcon = (fileName) => {
     if (!fileName) return '📄';
     const extension = fileName.split('.').pop().toLowerCase();
     return fileTypeIcons[extension] || '📄';
   };
 
-  const handleNavigateToDetails = (promptId) => {
-    navigate(`/prompts/prompts-lists/details/${promptId}?fromPage=${page}&fromRowsPerPage=${rowsPerPage}`);
+  const renderFilePreview = (fileUrl) => {
+    if (!fileUrl) return null;
+    
+    const extension = fileUrl.split('.').pop().toLowerCase();
+    const icon = getFileTypeIcon(fileUrl);
+    
+    if (['png', 'jpg', 'jpeg'].includes(extension)) {
+      return (
+        <img 
+          src={fileUrl} 
+          className="w-16 object-cover aspect-3/1 ml-2 rounded" 
+          alt="uploaded content" 
+        />
+      );
+    }
+    
+    return (
+      <a 
+        href={fileUrl} 
+        target="_blank" 
+        rel="noopener noreferrer" 
+        className="ml-2 font-semibold px-2 text-xs py-1 rounded border border-blue-500"
+      >
+        {icon} View {extension.toUpperCase()}
+      </a>
+    );
   };
-
   const columns = [
     {
       field: 'createdAt',
@@ -119,32 +156,34 @@ export const PromptsList = () => {
     },
     {
       field: 'chatContent',
-      headerName: 'Content',
+      headerName: 'First Content Preview',
       width: 300,
       renderCell: ({ row }) => {
-        const firstChat = row?.ChatData?.[0] || {};
+        const firstChat = row.ChatData?.[0];
+        if (!firstChat) return null;
+        
         return (
           <div className="flex flex-col">
             <div className="flex items-center">
               <span className="font-semibold">Question: </span>
-              {firstChat?.file ? (
-                <span className="ml-2">
-                  {getFileTypeIcon(firstChat.file)} File
-                </span>
+              {firstChat.file ? (
+                renderFilePreview(firstChat.file)
               ) : (
                 <span className="truncate max-w-xs">
-                  {firstChat?.question?.length > 50 ? 
+                  {firstChat.question?.length > 50 ? 
                     firstChat.question.substring(0, 50) + '...' : 
-                    firstChat?.question || '-'}
+                    firstChat.question}
                 </span>
               )}
             </div>
-            <div className="truncate max-w-xs">
-              <span className="font-semibold">Answer: </span>
-              {firstChat?.answer?.length > 50 ? 
-                firstChat.answer.substring(0, 50) + '...' : 
-                firstChat?.answer || '-'}
-            </div>
+            {firstChat.answer && (
+              <div className="truncate max-w-xs">
+                <span className="font-semibold">Answer: </span>
+                {firstChat.answer.length > 50 ? 
+                  firstChat.answer.substring(0, 50) + '...' : 
+                  firstChat.answer}
+              </div>
+            )}
           </div>
         );
       }
@@ -155,7 +194,7 @@ export const PromptsList = () => {
       width: 100,
       renderCell: ({ row }) => (
         <IconButton
-          onClick={() => handleNavigateToDetails(row.id)}
+        onClick={() => {navigate(`/prompts/prompts-lists/details/${row?.ChatData?.[0]?.chatId}`)}}
           size="small"
           color="primary"
         >
@@ -167,6 +206,7 @@ export const PromptsList = () => {
 
   return (
     <div className="h-full">
+      <CommonBackButton/>
       {/* User Header Section */}
       <div className="min-w-0 flex-1">
         <h1 className="text-2xl/7 font-bold text-gray-900 sm:truncate sm:text-3xl sm:tracking-tight">

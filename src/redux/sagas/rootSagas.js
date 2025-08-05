@@ -3,6 +3,7 @@ import authSaga from "./auth/authSaga";
 import { subscriptionSaga } from "./subscription/Subscription";
 import { usersSaga } from "./users/Users";
 import { promptsSaga } from "./prompts/Prompts";
+import { subjectsSaga } from "./subjects/Subjects";
 
 
 export function* rootSagas() {
@@ -10,6 +11,7 @@ export function* rootSagas() {
         authSaga(),
         subscriptionSaga(),
         usersSaga(),
-        promptsSaga()
+        promptsSaga(),
+        subjectsSaga()
     ])
 }
