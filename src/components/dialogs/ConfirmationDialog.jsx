@@ -1,11 +1,13 @@
 import React from "react";
 import HelpOutlineRoundedIcon from '@mui/icons-material/HelpOutlineRounded';
+import { CircularProgress } from "@mui/material";
 const ConfirmationDialog = ({
     title,
     description,
     onNo,
     onYes,
     isOpen,
+    loading=false
 }) => {
     if (!isOpen) return null;
 
@@ -25,8 +27,9 @@ const ConfirmationDialog = ({
                     </button>
                     <button
                         onClick={onYes}
-                        className="px-4 py-1 cursor-pointer text-sm rounded-md bg-red-600 text-white hover:bg-red-700 transition"
+                        className="px-4 py-1 flex items-center justify-center gap-2 cursor-pointer text-sm rounded-md bg-red-600 text-white hover:bg-red-700 transition"
                     >
+                        {loading&&<CircularProgress size={20} color="white"/>}
                         Yes
                     </button>
                 </div>

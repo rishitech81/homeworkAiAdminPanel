@@ -24,6 +24,7 @@ import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import Logo from "../../../../assets/brand/logo.png"
 import { CommonBackButton } from '../../../../components/buttons/BackButton';
+import { GetReplacedDocumentUrl } from '../../../../utils/urlReplace/ReplaceDocumentUrl';
 
 const ChatMessage = ({ content, selector }) => {
     // Audio player component with progress bar
@@ -80,7 +81,7 @@ const ChatMessage = ({ content, selector }) => {
                 </div>
                 <audio
                     ref={audioRef}
-                    src={src}
+                    src={GetReplacedDocumentUrl(src)}
                     onTimeUpdate={handleTimeUpdate}
                     onLoadedMetadata={handleLoadedMetadata}
                     onEnded={() => setIsPlaying(false)}
@@ -108,7 +109,7 @@ const ChatMessage = ({ content, selector }) => {
         // Check if this is a TTS audio URL
         if (fileUrl.includes('translate_tts')) {
             console.log("called here :", fileUrl)
-            return <a href={fileUrl} target="_blank" rel="noopener noreferrer">{fileUrl}</a>;
+            return <a href={GetReplacedDocumentUrl(fileUrl)} target="_blank" rel="noopener noreferrer">{fileUrl}</a>;
         }
 
         const extension = fileUrl.split('.').pop().toLowerCase().split('?')[0];
@@ -143,7 +144,7 @@ const ChatMessage = ({ content, selector }) => {
                 return (
                     <div className="relative group w-32">
                         <img
-                            src={fileUrl}
+                            src={GetReplacedDocumentUrl(fileUrl)}
                             alt="Uploaded content"
                             className="w-full aspect-3/2 rounded-md object-cover border border-gray-200"
                         />
@@ -170,7 +171,7 @@ const ChatMessage = ({ content, selector }) => {
         // For office files and others, force download
         return (
             <button
-                onClick={() => handleDownload(fileUrl, `file.${extension}`)}
+                onClick={() => handleDownload(GetReplacedDocumentUrl(fileUrl), `file.${extension}`)}
                 className="cursor-pointer px-2 py-1.5 w-32 flex justify-center items-center rounded-md border text-xs font-semibold border-blue-500 hover:bg-blue-50"
             >
                 {icon}

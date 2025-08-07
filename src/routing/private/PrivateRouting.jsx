@@ -10,8 +10,13 @@ import PrivateNotFound from "../../pages/private/notFound/PrivateNotFound";
 import Subjects from "../../pages/private/subjects/Subjects";
 import { UserSubjectChapters } from "../../pages/private/user/chapters/Chapters";
 import { UserSubjectNotes } from "../../pages/private/user/notes/UserSubjectNotes ";
-import ScreenContents from "../../pages/private/screenContents/Screens";
-import ScreenContentCreate from "../../pages/private/screenContents/create/ScreenContentCreate";
+import ScreenContents from "../../pages/private/cms/Screens";
+import ScreenContentCreate from "../../pages/private/cms/create/ScreenContentCreate";
+import Intro from "../../pages/private/cms/Intro";
+import FAQ from "../../pages/private/cms/FAQ";
+import HelpAndSupport from "../../pages/private/cms/HelpAndSupport";
+import PrivacyPolicy from "../../pages/private/cms/PrivacyPolicy";
+import TermsOfUse from "../../pages/private/cms/TermsOfUse";
 
 export const PrivateRouting = () => {
   return (
@@ -30,7 +35,11 @@ export const PrivateRouting = () => {
       <Route path="/prompts/prompts-lists/:id" element={<PromptsList />} />
       <Route path="/prompts/prompts-lists/details/:id" element={<PromptDetails />} />
       <Route path="/*" element={<PrivateNotFound />} />
-       <Route path="/screen-contents" element={<ScreenContents />} />
+       <Route path="/cms/intro" element={<Intro />} />
+       <Route path="/cms/faq" element={<FAQ />} />
+       <Route path="/cms/help-support" element={<HelpAndSupport />} />
+       <Route path="/cms/privacy-policy" element={<PrivacyPolicy />} />
+       <Route path="/cms/terms-of-use" element={<TermsOfUse />} />
        <Route path="/screen-contents/create" element={<ScreenContentCreate />} />
       {/*<Route path="/settings" element={<Settings />} /> */}
     </Routes>

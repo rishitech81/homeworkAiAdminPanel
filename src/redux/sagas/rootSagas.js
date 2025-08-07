@@ -4,6 +4,7 @@ import { subscriptionSaga } from "./subscription/Subscription";
 import { usersSaga } from "./users/Users";
 import { promptsSaga } from "./prompts/Prompts";
 import { subjectsSaga } from "./subjects/Subjects";
+import { dynamicContentsSaga } from "./dynamicContents/DynamicContents";
 
 
 export function* rootSagas() {
@@ -12,6 +13,7 @@ export function* rootSagas() {
         subscriptionSaga(),
         usersSaga(),
         promptsSaga(),
-        subjectsSaga()
+        subjectsSaga(),
+        dynamicContentsSaga(),
     ])
 }

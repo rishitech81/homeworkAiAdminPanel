@@ -12,7 +12,8 @@ export const Urls = {
     GETALL_SUBSCRIPTION: "/subscription/get-all?page=1&limit=10",
     DELETE_SUBSCRIPTION: "/subscription/delete",
 
-
+    DASHBOARD_COUNT:'/user/dashboard/count',
+    GET_FILTERED_USERS_FOR_CHART:'/user/count-users?filter=',
     // Prompts
     GET_ALL_PROMPTS: "/ai/get-prompt",
     GET_PROMPT: "/ai/get?chatId=",
@@ -27,5 +28,12 @@ export const Urls = {
     // Subject
     GET_ALL_SUBJECTS: '/subject/get-all',
     CREATE_SUBJECTS: '/subject/create',
-    UPDATE_SUBJECTS: '/subject/update'
+    UPDATE_SUBJECTS: '/subject/update',
+
+
+    //Dynamic Contents
+    CREATE_CONTENT:'/dynamic-content/add',
+    GETALL_CONTENT:'/dynamic-content/get-all',
+    UPDATE_DYNAMIC_CONTENT:'/dynamic-content/',
+    DELETE_DYNAMIC_CONTENT:'/dynamic-content/delete'
 }

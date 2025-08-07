@@ -1,0 +1,1 @@
+export const dynamicContentSelector = state => state?.dynamic_contents

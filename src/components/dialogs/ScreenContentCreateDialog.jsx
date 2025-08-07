@@ -11,7 +11,8 @@ import {
   Box,
   Typography,
   Stack,
-  styled
+  styled,
+  TextField
 } from '@mui/material';
 import CloseIcon from '@mui/icons-material/Close';
 import { useForm } from 'react-hook-form';
@@ -19,8 +20,18 @@ import { yupResolver } from '@hookform/resolvers/yup';
 import * as yup from 'yup';
 import ReactQuill from 'react-quill-new';
 import 'react-quill-new/dist/quill.snow.css';
+import { DynamicContentApi } from '../../api/dynamicContents/DynamicContentApi';
+import { showToast } from '../toast/Toast';
+import { GetReplacedDocumentUrl } from '../../utils/urlReplace/ReplaceDocumentUrl';
 
-// Styled hidden input
+const items = [
+  { label: "Intro", value: "intro" },
+  { label: "FAQ", value: "faq" },
+  { label: "Terms Of Use", value: "terms_of_use" },
+  { label: "Help And Support", value: "help_and_support" },
+  { label: "Privacy Policy", value: "privacy_policy" }
+];
+
 const VisuallyHiddenInput = styled('input')({
   clip: 'rect(0 0 0 0)',
   clipPath: 'inset(50%)',
@@ -35,6 +46,7 @@ const VisuallyHiddenInput = styled('input')({
 
 const FileInputButton = styled(Button)(({ theme }) => ({
   border: `1px solid ${theme.palette.divider}`,
+  width: 200,
   backgroundColor: theme.palette.background.paper,
   color: theme.palette.text.primary,
   textTransform: 'none',
@@ -43,9 +55,36 @@ const FileInputButton = styled(Button)(({ theme }) => ({
   },
 }));
 
+const PreviewImageBox = styled(Box)(({ theme }) => ({
+  position: 'relative',
+  width: 150,
+  height: 150,
+  borderRadius: theme.shape.borderRadius,
+  overflow: 'hidden',
+  border: `1px solid ${theme.palette.divider}`,
+  '& img': {
+    width: '100%',
+    height: '100%',
+    objectFit: 'cover',
+  },
+}));
+
+const ClosePreviewButton = styled(IconButton)(({ theme }) => ({
+  position: 'absolute',
+  top: 4,
+  right: 4,
+  backgroundColor: theme.palette.error.main,
+  color: theme.palette.common.white,
+  padding: 4,
+  '&:hover': {
+    backgroundColor: theme.palette.error.dark,
+  },
+}));
+
 const modules = {
   toolbar: [
-    [{ header: [1, 2, false] }],
+    [{ header: [1, 2, 3, false] }],
+    [{ 'color': [] }, { 'background': [] }],
     ['bold', 'italic', 'underline', 'strike', 'blockquote'],
     [{ list: 'ordered' }, { list: 'bullet' }],
     ['link', 'image'],
@@ -66,7 +105,6 @@ const formats = [
   'image',
 ];
 
-// ReactQuill wrapper with consistent MUI border
 const QuillWrapper = ({ label, value, onChange, placeholder, error, helperText }) => {
   const [mounted, setMounted] = useState(false);
 
@@ -130,15 +168,17 @@ const QuillWrapper = ({ label, value, onChange, placeholder, error, helperText }
 const ScreenContentDialog = ({
   open,
   onClose,
-  onSubmit,
+  type,
   initialData = null,
-  isLoading = false
 }) => {
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [fileName, setFileName] = useState('');
-
-  const validationSchema = yup.object().shape({
+  const [submitted, setSubmitted] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
+  const [isImageUrl, setIsImageUrl] = useState(false);
+  const [imagePreview, setImagePreview] = useState('');
+  const [validationSchema, setValidationSchema] = useState(yup.object().shape({
     title: yup.string().required('Title is required').test(
       'is-not-empty',
       'Title is required',
@@ -148,26 +188,77 @@ const ScreenContentDialog = ({
       'is-not-empty',
       'Description is required',
       value => value && value.replace(/<[^>]*>/g, '').trim() !== ''
-    ),
-    dynamicimage: yup.mixed().test(
-    'fileType',
-    'Only JPEG, PNG, or GIF images are accepted',
-    (value) => {
-      // If no file is selected, it's valid (since it's optional)
-      if (!value || value.length === 0) return true;
-      
-      // If a file is selected, validate its type
-      const file = value[0];
-      return file && ['image/jpeg', 'image/png', 'image/gif', 'image/jpg'].includes(file.type);
-    }
-  )
-  });
+    )
+  }));
 
-  const { 
-    register, 
-    handleSubmit, 
-    formState: { errors }, 
-    reset, 
+  useEffect(() => {
+    if (type === 'intro') {
+      setValidationSchema(
+        yup.object().shape({
+          title: yup.string().required('Title is required').test(
+            'is-not-empty',
+            'Title is required',
+            value => value && value.replace(/<[^>]*>/g, '').trim() !== ''
+          ),
+          description: yup.string().required('Description is required').test(
+            'is-not-empty',
+            'Description is required',
+            value => value && value.replace(/<[^>]*>/g, '').trim() !== ''
+          ),
+          dynamicImage: yup
+            .mixed()
+            .required('Please select an image')
+            .test('is-valid-image', 'Please select a valid image (JPG, JPEG, PNG, or WEBP)', (value) => {
+              // Case 1: Value is a File object (new upload)
+              if (value instanceof File) {
+                const allowedTypes = ['image/jpeg', 'image/png', 'image/webp'];
+                const fileExtension = value.name.split('.').pop()?.toLowerCase();
+                const allowedExtensions = ['jpg', 'jpeg', 'png', 'webp'];
+                
+                // Check both MIME type and file extension
+                return allowedTypes.includes(value.type) && 
+                       fileExtension && 
+                       allowedExtensions.includes(fileExtension);
+              }
+              
+              // Case 2: Value is a string (existing URL)
+              if (typeof value === 'string') {
+                return true; // Assume it's a valid image URL
+              }
+              
+              // Case 3: Initial data has an image (editing scenario)
+              if (initialData?.dynamicImage) {
+                return true;
+              }
+              
+              // Case 4: No valid image provided
+              return false;
+            })
+        })
+      );
+    } else {
+      setValidationSchema(
+        yup.object().shape({
+          title: yup.string().required('Title is required').test(
+            'is-not-empty',
+            'Title is required',
+            value => value && value.replace(/<[^>]*>/g, '').trim() !== ''
+          ),
+          description: yup.string().required('Description is required').test(
+            'is-not-empty',
+            'Description is required',
+            value => value && value.replace(/<[^>]*>/g, '').trim() !== ''
+          )
+        })
+      );
+    }
+  }, [type, initialData]);
+
+  const {
+    register,
+    handleSubmit,
+    formState: { errors, isDirty },
+    reset,
     watch,
     setValue,
     trigger
@@ -176,17 +267,30 @@ const ScreenContentDialog = ({
     defaultValues: {
       title: '',
       description: '',
-      dynamicimage: null
-    }
+      dynamicImage: null
+    },
+    context: { initialData }, // Pass initialData to validation context
+    mode: 'onChange',
+    reValidateMode: 'onChange'
   });
 
-  const imageInput = watch('dynamicimage');
+  const imageInput = watch('dynamicImage');
 
   useEffect(() => {
-    if (imageInput?.[0]) {
-      setFileName(imageInput[0].name);
-    } else {
-      setFileName('');
+    if (imageInput instanceof File) {
+      const file = imageInput;
+      setFileName(file.name);
+      setIsImageUrl(false);
+
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setImagePreview(reader.result);
+      };
+      reader.readAsDataURL(file);
+    } else if (typeof imageInput === 'string') {
+      setFileName('Current image');
+      setIsImageUrl(true);
+      setImagePreview(GetReplacedDocumentUrl(imageInput));
     }
   }, [imageInput]);
 
@@ -196,37 +300,117 @@ const ScreenContentDialog = ({
       setDescription(initialData.description || '');
       setValue('title', initialData.title || '');
       setValue('description', initialData.description || '');
+
+      if (initialData.dynamicImage) {
+        if (typeof initialData.dynamicImage === 'string') {
+          setFileName('Current image');
+          setIsImageUrl(true);
+          setValue('dynamicImage', initialData.dynamicImage);
+          setImagePreview(GetReplacedDocumentUrl(initialData.dynamicImage));
+        } else if (initialData.dynamicImage instanceof File) {
+          setFileName(initialData.dynamicImage.name);
+          setIsImageUrl(false);
+          setValue('dynamicImage', initialData.dynamicImage);
+          setImagePreview(URL.createObjectURL(initialData.dynamicImage));
+        }
+      }
     } else {
-      setTitle('');
-      setDescription('');
-      setValue('title', '');
-      setValue('description', '');
-      setValue('dynamicimage', null);
+      resetForm();
     }
-  }, [initialData, setValue]);
+    setSubmitted(false);
+  }, [initialData, setValue, reset, open]);
 
-  useEffect(() => {
-    setValue('title', title);
-    trigger('title');
-  }, [title, setValue, trigger]);
+  const resetForm = () => {
+    setTitle('');
+    setDescription('');
+    setFileName('');
+    setIsImageUrl(false);
+    setImagePreview('');
+    setValue('title', '');
+    setValue('description', '');
+    setValue('dynamicImage', null);
+    reset();
+  };
 
-  useEffect(() => {
-    setValue('description', description);
-    trigger('description');
-  }, [description, setValue, trigger]);
+  const handleClearImage = () => {
+    setFileName('');
+    setIsImageUrl(false);
+    setImagePreview('');
+    setValue('dynamicImage', null);
+    if (submitted) trigger('dynamicImage');
+  };
 
-  const handleFormSubmit = (data) => {
-    onSubmit({
-      title: data.title,
-      description: data.description,
-      dynamicimage: data.dynamicimage?.[0] || null
-    });
+  const handleFormSubmit = async (data) => {
+    setSubmitted(true);
+    const isValid = await trigger();
+    if (!isValid) return;
+
+    setIsLoading(true);
+
+    try {
+      const formData = new FormData();
+      formData.append('type', type);
+      formData.append('title', data.title);
+      formData.append('description', data.description);
+
+      if (type === 'intro') {
+        if (data.dynamicImage instanceof File) {
+          formData.append('dynamicImage', data.dynamicImage);
+        } else if (typeof data.dynamicImage === 'string') {
+          // Keep existing image URL
+          formData.append('dynamicImage', data.dynamicImage);
+        } else if (!initialData) {
+          showToast('error', 'Please select an image');
+          setIsLoading(false);
+          return;
+        }
+      }
+
+      let response;
+      if (initialData) {
+        if (type !== 'intro') {
+          const payload = {
+            type,
+            title: data.title,
+            description: data.description
+          };
+          response = await DynamicContentApi.update(initialData.id, payload);
+        } else {
+          response = await DynamicContentApi.update(initialData.id, formData);
+        }
+      } else {
+        if (type === 'intro') {
+          response = await DynamicContentApi.create(formData);
+        } else {
+          const payload = {
+            type,
+            title: data.title,
+            description: data.description
+          };
+          response = await DynamicContentApi.create(payload);
+        }
+      }
+
+      if (response?.data?.status) {
+        onClose(true);
+        showToast('success', response?.data?.message);
+        resetForm();
+      } else {
+        showToast('error', response?.data?.message || 'Operation failed');
+      }
+    } catch (error) {
+      console.error('API Error:', error);
+      showToast('error', error.response?.data?.message ||
+        `Failed to ${initialData ? 'update' : 'create'} content. Please try again.`);
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   return (
     <Dialog
       open={open}
-      onClose={onClose}
+      onClose={() => { onClose(false); resetForm(); }}
       maxWidth="md"
       fullWidth
       PaperProps={{
@@ -251,61 +435,130 @@ const ScreenContentDialog = ({
         <Typography variant="h6" fontWeight="600">
           {initialData ? 'Update Content' : 'Create New Content'}
         </Typography>
-        <IconButton onClick={onClose} disabled={isLoading}>
+        <IconButton onClick={() => { onClose(false); resetForm(); }} disabled={isLoading}>
           <CloseIcon />
         </IconButton>
       </DialogTitle>
 
       <DialogContent sx={{ py: 3, px: 3 }}>
-        <form onSubmit={handleSubmit(handleFormSubmit)}>
+        <form onSubmit={handleSubmit(handleFormSubmit)} className="pt-6">
           <Stack spacing={3}>
-            <QuillWrapper
-              label="Title"
-              value={title}
-              onChange={setTitle}
-              placeholder="Enter title with formatting..."
-              error={!!errors.title}
-              helperText={errors.title?.message}
-            />
-            <QuillWrapper
-              label="Description"
-              value={description}
-              onChange={setDescription}
-              placeholder="Enter description with formatting..."
-              error={!!errors.description}
-              helperText={errors.description?.message}
-            />
-
-            {/* Image Upload */}
-            <Box>
-              <InputLabel sx={{ fontWeight: '500', mb: 1 }}>Dynamic Image</InputLabel>
-              <FileInputButton
-                component="label"
-                variant="outlined"
-                fullWidth
-                startIcon={
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
-                    <path d="M19 13H13V19H11V13H5V11H11V5H13V11H19V13Z" fill="currentColor" />
-                  </svg>
-                }
-              >
-                {fileName || 'Select an image'}
-                <VisuallyHiddenInput
-                  type="file"
-                  accept="image/*"
-                  {...register('dynamicimage')}
-                  disabled={isLoading}
+            {(type === 'intro' || type === 'faq') ? (
+              <Box>
+                <InputLabel sx={{ mb: 1, fontWeight: '500' }}>Title</InputLabel>
+                <TextField
+                  fullWidth
+                  value={title}
+                  onChange={(e) => {
+                    setTitle(e.target.value);
+                    setValue('title', e.target.value);
+                    if (isDirty || submitted) {
+                      trigger('title');
+                    }
+                  }}
+                  error={!!errors.title}
+                  helperText={errors.title?.message ?? ''}
                 />
-              </FileInputButton>
-              {errors.dynamicimage && (
-                <Typography color="error" variant="caption" sx={{ mt: 1 }}>
-                  {errors.dynamicimage.message}
+              </Box>
+            ) : (
+              <QuillWrapper
+                label="Title"
+                value={title}
+                onChange={(value) => {
+                  setTitle(value);
+                  setValue('title', value);
+                  if (isDirty || submitted) {
+                    trigger('title');
+                  }
+                }}
+                placeholder="Enter title with formatting..."
+                error={!!errors.title}
+                helperText={errors.title?.message ?? ''}
+              />
+            )}
+
+            {(type === 'intro' || type === 'faq') ? (
+              <Box>
+                <InputLabel sx={{ mb: 1, fontWeight: '500' }}>Description</InputLabel>
+                <TextField
+                  fullWidth
+                  multiline
+                  rows={4}
+                  value={description}
+                  onChange={(e) => {
+                    setDescription(e.target.value);
+                    setValue('description', e.target.value);
+                    if (isDirty || submitted) {
+                      trigger('description');
+                    }
+                  }}
+                  error={!!errors.description}
+                  helperText={errors.description?.message ?? ''}
+                />
+              </Box>
+            ) : (
+              <QuillWrapper
+                label="Description"
+                value={description}
+                onChange={(value) => {
+                  setDescription(value);
+                  setValue('description', value);
+                  if (isDirty || submitted) {
+                    trigger('description');
+                  }
+                }}
+                placeholder="Enter description with formatting..."
+                error={!!errors.description}
+                helperText={errors.description?.message ?? ''}
+              />
+            )}
+
+            {type === 'intro' && (
+              <Box>
+                <InputLabel sx={{ fontWeight: '500', mb: 1 }}>Image</InputLabel>
+                <Box display="flex" alignItems="center" gap={2}>
+                  <FileInputButton
+                    component="label"
+                    variant="outlined"
+                    startIcon={
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+                        <path d="M19 13H13V19H11V13H5V11H11V5H13V11H19V13Z" fill="currentColor" />
+                      </svg>
+                    }
+                  >
+                    {fileName || 'Select an image'}
+                    <VisuallyHiddenInput
+                      type="file"
+                      accept="image/jpeg, image/png, image/webp"
+                      onChange={(e) => {
+                        const file = e.target.files?.[0];
+                        if (file) {
+                          setValue('dynamicImage', file);
+                        }
+                      }}
+                      disabled={isLoading}
+                    />
+                  </FileInputButton>
+
+                  {imagePreview && (
+                    <PreviewImageBox>
+                      <img src={imagePreview} alt="Preview" />
+                      <ClosePreviewButton size="small" onClick={handleClearImage}>
+                        <CloseIcon fontSize="small" />
+                      </ClosePreviewButton>
+                    </PreviewImageBox>
+                  )}
+                </Box>
+                {errors?.dynamicImage && (
+                  <Typography color="error" variant="caption" sx={{ mt: 1 }}>
+                    {errors.dynamicImage?.message}
+                  </Typography>
+                )}
+                <Typography variant="caption" sx={{ display: 'block', mt: 1 }}>
+                  Accepted formats: JPG, JPEG, PNG, WEBP
                 </Typography>
-              )}
-              <Typography variant="caption" sx={{ display: 'block', mt: 1 }}>
-                Accepted formats: JPEG, PNG, GIF
-              </Typography>
-            </Box>
+              </Box>
+            )}
           </Stack>
         </form>
       </DialogContent>
@@ -320,7 +573,7 @@ const ScreenContentDialog = ({
         }}
       >
         <Button
-          onClick={onClose}
+          onClick={() => { onClose(false); resetForm(); }}
           variant="outlined"
           disabled={isLoading}
           sx={{ px: 3 }}

@@ -105,7 +105,7 @@ const Subjects = () => {
         {
             field: 'subject',
             headerName: 'Subject Name',
-            width: 250,
+            width: 100,
             renderCell: ({ row }) => (
                 <div className="font-medium text-gray-900">
                     {row?.subject??""}
@@ -116,6 +116,8 @@ const Subjects = () => {
             field: 'actions',
             headerName: 'Actions',
             width: 100,
+            sortable: false, // Disable sorting for actions column
+        filterable: false, 
             renderCell: ({ row }) => (
                 <Tooltip title="Edit">
                     <IconButton onClick={() => handleEditClick(row)}>

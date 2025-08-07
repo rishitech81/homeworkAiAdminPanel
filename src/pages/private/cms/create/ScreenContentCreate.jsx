@@ -9,15 +9,27 @@ import {
   Typography,
   Paper,
   CircularProgress,
-  InputLabel
+  InputLabel,
+  MenuItem,
+  FormControl,
+  Select
 } from '@mui/material';
 import { useNavigate } from 'react-router-dom';
 import { CommonBackButton } from '../../../../components/buttons/BackButton';
 
+const items = [
+  { label: "Intro", value: "intro" },
+  { label: "FAQ", value: "faq" },
+  { label: "Terms Of Use", value: "terms_of_use" },
+  { label: "Help And Support", value: "help_and_support" },
+  { label: "Privacy Policy", value: "privacy_policy" }
+];
+
 // Validation schema
 const schema = yup.object().shape({
-  title: yup.string().required('Title is required'),
-  description: yup.string().required('Description is required'),
+  type: yup.string().required('Please choose type'),
+  title: yup.string().required('Please enter title'),
+  description: yup.string().required('Please enter description'),
   dynamicimage: yup.mixed().test(
     'fileType',
     'Only image files are accepted',
@@ -37,6 +49,9 @@ const ScreenContentCreate = () => {
     register,
     handleSubmit,
     formState: { errors },
+    control,
+    setValue,
+    watch
   } = useForm({
     resolver: yupResolver(schema),
   });
@@ -46,6 +61,7 @@ const ScreenContentCreate = () => {
     try {
       // Prepare form data for file upload
       const formData = new FormData();
+      formData.append('type', data.type);
       formData.append('title', data.title);
       formData.append('description', data.description);
       if (data.dynamicimage[0]) {
@@ -97,6 +113,30 @@ const ScreenContentCreate = () => {
         <Paper elevation={3} sx={{ p: 4, width: '100%', maxWidth: 500 }}>
           <form onSubmit={handleSubmit(onSubmit)}>
             <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
+              {/* Type Dropdown */}
+              <FormControl fullWidth error={!!errors.type}>
+                <InputLabel id="type-label">Type</InputLabel>
+                <Select
+                  labelId="type-label"
+                  id="type"
+                  label="Type"
+                  value={watch('type') || ''}
+                  onChange={(e) => setValue('type', e.target.value)}
+                  disabled={isSubmitting}
+                >
+                  {items.map((item) => (
+                    <MenuItem key={item.value} value={item.value}>
+                      {item.label}
+                    </MenuItem>
+                  ))}
+                </Select>
+                {errors.type && (
+                  <Typography color="error" variant="caption">
+                    {errors.type.message}
+                  </Typography>
+                )}
+              </FormControl>
+
               <TextField
                 fullWidth
                 label="Title"

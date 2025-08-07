@@ -1,9 +1,22 @@
-import React from "react";
+import React, { useState } from "react";
 import { NavLink } from "react-router-dom";
 import { navItems } from "../../utils/navigationItems/SidebarNavigationItems";
 import Logo from "../../assets/brand/logo.png";
 import SettingsRoundedIcon from '@mui/icons-material/SettingsRounded';
+import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
+import ExpandLessIcon from '@mui/icons-material/ExpandLess';
+
 const Sidebar = ({ isOpen, toggle }) => {
+  const [openSubMenu, setOpenSubMenu] = useState(null);
+
+  const toggleSubMenu = (index) => {
+    if (openSubMenu === index) {
+      setOpenSubMenu(null);
+    } else {
+      setOpenSubMenu(index);
+    }
+  };
+
   return (
     <div
       className={`w-[250px] -mt-[60px] bg-white border-r border-gray-200 text-white h-screen fixed lg:translate-x-0 z-[51] transition-all duration-300 ${isOpen ? "translate-x-0 p-2" : "-translate-x-full lg:w-0 lg:overflow-hidden p-0"
@@ -42,24 +55,64 @@ const Sidebar = ({ isOpen, toggle }) => {
       <div className="flex flex-col h-[calc(100%-80px)] justify-between bg-white">
         <nav className="mt-4">
           <ul>
-            {navItems.map((item) => (
-              <li key={item.path}>
-                <NavLink
-                  to={item.path}
-                  className={({ isActive }) =>
-                    `flex items-center px-4 py-3 gap-2 hover:text-[#5d7fef] text-md ${isActive ? "text-[#3661eb]" : "text-[#b3b3b3]"
-                    }`
-                  }
-                >
-                  {item.icon}
-                  {item.name}
-                </NavLink>
+            {navItems.map((item, index) => (
+              <li key={item.path || item.name}>
+                {item.children ? (
+                  <>
+                    <div 
+                      onClick={() => toggleSubMenu(index)}
+                      className={`flex items-center justify-between px-4 py-3 gap-2 hover:text-[#5d7fef] text-md cursor-pointer ${
+                        openSubMenu === index ? "text-[#3661eb]" : "text-[#b3b3b3]"
+                      }`}
+                    >
+                      <div className="flex items-center gap-2">
+                        {item.icon}
+                        <span>{item.name}</span>
+                      </div>
+                      {openSubMenu === index ? (
+                        <ExpandLessIcon sx={{ fontSize: 20 }} />
+                      ) : (
+                        <ExpandMoreIcon sx={{ fontSize: 20 }} />
+                      )}
+                    </div>
+                    {openSubMenu === index && (
+                      <ul className="ml-8">
+                        {item.children.map((child) => (
+                          <li key={child.path}>
+                            <NavLink
+                              to={child.path}
+                              className={({ isActive }) =>
+                                `flex items-center px-4 py-2 gap-2 hover:text-[#5d7fef] text-sm ${
+                                  isActive ? "text-[#3661eb]" : "text-[#b3b3b3]"
+                                }`
+                              }
+                            >
+                              {child.name}
+                            </NavLink>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </>
+                ) : (
+                  <NavLink
+                    to={item.path}
+                    className={({ isActive }) =>
+                      `flex items-center px-4 py-3 gap-2 hover:text-[#5d7fef] text-md ${
+                        isActive ? "text-[#3661eb]" : "text-[#b3b3b3]"
+                      }`
+                    }
+                  >
+                    {item.icon}
+                    {item.name}
+                  </NavLink>
+                )}
               </li>
             ))}
           </ul>
         </nav>
         <div className="flex flex-col w-full gap-2">
-        <button disabled className="cursor-pointer flex items-center px-4 py-3 gap-2 hover:text-[#5d7fef]  text-md  text-[#b3b3b3]">
+          <button disabled className="cursor-pointer flex items-center px-4 py-3 gap-2 hover:text-[#5d7fef]  text-md  text-[#b3b3b3]">
             <SettingsRoundedIcon sx={{ fontSize: 24 }} />
             <span>Settings</span>
           </button>

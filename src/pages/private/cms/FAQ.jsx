@@ -11,15 +11,19 @@ import {
     CircularProgress,
     Dialog
 } from '@mui/material';
-import { Edit, Add, Search } from '@mui/icons-material';
+import { Edit, Add, Search, Delete } from '@mui/icons-material';
 import { useSearchParams, useNavigate } from 'react-router-dom';
 import DataTable from '../../../components/tables/dataTable/Datatable';
 import { showToast } from '../../../components/toast/Toast';
-import ConfirmationDialog from '../../../components/dialogs/ConfirmationDialog';
 import ScreenContentDialog from '../../../components/dialogs/ScreenContentCreateDialog';
+import { DynamicContentsAction } from '../../../redux/reducers/dynamicContents/dynamicContentSlice';
+import { dynamicContentSelector } from '../../../redux/selectors/dynamicContent/DynamicContent';
+import { DynamicContentApi } from '../../../api/dynamicContents/DynamicContentApi';
+import ConfirmationDialog from '../../../components/dialogs/ConfirmationDialog';
+import { GetReplacedDocumentUrl } from '../../../utils/urlReplace/ReplaceDocumentUrl';
 
 
-const Screens = () => {
+const FAQ = () => {
     const dispatch = useDispatch();
     const navigate = useNavigate();
     const [searchParams, setSearchParams] = useSearchParams();
@@ -27,15 +31,8 @@ const Screens = () => {
     const [currentScreen, setCurrentScreen] = useState(null);
     const [isEditMode, setIsEditMode] = useState(false);
     const [isOpenConfirmDialog, setIsOpenConfirmDialog] = useState(false);
+    const selector = useSelector(dynamicContentSelector)
 
-    // React Hook Form setup
-    const {
-        register,
-        handleSubmit,
-        reset,
-        formState: { errors },
-        setValue
-    } = useForm();
 
     // State management
     const [page, setPage] = useState(parseInt(searchParams.get('page')) || 0);
@@ -44,34 +41,37 @@ const Screens = () => {
     const [dialogOpen, setDialogOpen] = useState(false);
     const [currentContent, setCurrentContent] = useState(null);
     const [isLoading, setIsLoading] = useState(false);
+    const [isDeleting, setIsDeleting] = useState(false)
+
 
     const handleOpenDialog = (content = null) => {
-        setCurrentContent(content);
+        setCurrentScreen(content);
         setDialogOpen(true);
     };
 
-    const handleCloseDialog = () => {
-        setDialogOpen(false);
-        setCurrentContent(null);
-    };
-
-    const handleSubmitForm = async (formData) => {
-        setIsLoading(true);
-        try {
-            // Handle API call here
-            console.log('Submitting:', formData);
-
-            // Simulate API call
-            await new Promise(resolve => setTimeout(resolve, 1500));
-
-            // Close dialog on success
-            handleCloseDialog();
-        } catch (error) {
-            console.error('Error:', error);
-        } finally {
-            setIsLoading(false);
+    const handleCloseDialog = (isSubmitted) => {
+        if (isSubmitted) {
+            const fetchParams = {
+                page: page + 1,
+                limit: rowsPerPage,
+                type: 'faq',
+                // ...(searchText && { search: searchText })
+            };
+            dispatch(DynamicContentsAction.getAll(fetchParams));
         }
+        setDialogOpen(false);
+        setCurrentScreen();
     };
+    useEffect(() => {
+        const fetchParams = {
+            page: page + 1,
+            limit: rowsPerPage,
+            type: 'faq',
+            // ...(searchText && { search: searchText })
+        };
+        dispatch(DynamicContentsAction.getAll(fetchParams));
+    }, [page, rowsPerPage, searchText,]);
+
     // Update URL search params when state changes
     useEffect(() => {
         const params = new URLSearchParams();
@@ -81,40 +81,47 @@ const Screens = () => {
         setSearchParams(params);
     }, [page, rowsPerPage, searchText, setSearchParams]);
 
-    // Commented out API call for now as per requirements
-    /*
-    useEffect(() => {
-        const fetchParams = {
-            page: page + 1,
-            limit: rowsPerPage,
-            ...(searchText && { search: searchText })
-        };
-        dispatch(ScreensAction.getAll(fetchParams));
-    }, [page, rowsPerPage, searchText, dispatch]);
-    */
+
 
     // Define columns for DataTable
     const columns = [
+      
         {
-            field: 'name',
-            headerName: 'Screen Name',
+            field: 'title',
+            headerName: 'Title',
             width: 250,
             renderCell: ({ row }) => (
-                <div className="font-medium text-gray-900">
-                    {row?.name ?? ""}
-                </div>
+                <span>{ row?.title ?? ""}</span>
+                
             )
         },
+        {
+            field: 'description',
+            headerName: 'Description',
+            width: 300,
+            renderCell: ({ row }) => (
+                <span>{ row?.description ?? ""}</span>
+               
+            )
+        },
+      
         {
             field: 'actions',
             headerName: 'Actions',
             width: 100,
             renderCell: ({ row }) => (
-                <Tooltip title="Edit">
-                    <IconButton onClick={() => handleEditClick(row)}>
-                        <Edit fontSize="small" color="primary" />
-                    </IconButton>
-                </Tooltip>
+                <div className='flex items-center gap-2'>
+                    <Tooltip title="Edit">
+                        <IconButton onClick={() => handleEditClick(row)}>
+                            <Edit fontSize="small" color="primary" />
+                        </IconButton>
+                    </Tooltip>
+                    <Tooltip title="Remove">
+                        <IconButton onClick={() => handleDeleteClick(row)}>
+                            <Delete fontSize="small" color="error" />
+                        </IconButton>
+                    </Tooltip>
+                </div>
             )
         }
     ];
@@ -123,11 +130,11 @@ const Screens = () => {
     const handleEditClick = (screen) => {
         setCurrentScreen(screen);
         setIsEditMode(true);
-        setOpenModal(true);
+        setDialogOpen(true);
     };
 
     // Handle add button click - navigates to create page
-    
+
 
     // Handle delete confirmation
     const handleDeleteClick = (screen) => {
@@ -135,8 +142,52 @@ const Screens = () => {
         setIsOpenConfirmDialog(true);
     };
 
-    const handleConfirmDelete = () => {
-        // dispatch(ScreensAction.delete({ id: currentScreen.id }));
+    const handleConfirmDelete = async () => {
+        console.log("current screen:", currentScreen)
+
+        try {
+            setIsDeleting(true); // Show loading state
+
+            // Make API call
+            const response = await DynamicContentApi.delete(currentScreen);
+
+            // Optional: Call parent onSubmit callback if provided
+
+            // Show success feedback
+            if (response?.data?.status) {
+                setIsDeleting(false)
+                handleCancelDelete()
+                setCurrentScreen()
+                showToast('success', response?.data?.message);
+                const fetchParams = {
+                    page: page + 1,
+                    limit: rowsPerPage,
+                    type:'faq',
+                    ...(searchText && { search: searchText })
+                };
+                dispatch(DynamicContentsAction.getAll(fetchParams));
+            }
+            else {
+                setIsDeleting(false)
+                showToast('error', response?.data?.message);
+            }
+
+
+            // Reset form if needed
+
+
+        } catch (error) {
+            console.error('API Error:', error);
+            setIsDeleting(false)
+            // Show error feedback
+            showToast('error', error.response?.data?.message ||
+                'Failed to remove content. Please try again.',)
+
+
+        } finally {
+            setIsDeleting(false) // Always reset loading state
+        }
+
     };
 
     const handleCancelDelete = () => {
@@ -150,15 +201,6 @@ const Screens = () => {
         setPage(0);
     };
 
-    // Handle form submission
-    const onSubmit = (data) => {
-        if (isEditMode) {
-            const updatedData = { ...data, id: currentScreen.id };
-            // dispatch(ScreensAction.update(updatedData));
-        } else {
-            // dispatch(ScreensAction.create(data));
-        }
-    };
 
     // Handle pagination changes
     const handleChangePage = (_, newPage) => setPage(newPage);
@@ -173,13 +215,13 @@ const Screens = () => {
             {/* Header and Search Bar Row */}
             <div className="flex flex-col gap-2 md:flex-row justify-between items-start md:items-center">
                 <div className="sm:flex-auto w-full md:w-3/5">
-                    <h1 className="text-lg font-semibold text-gray-900">Screens</h1>
-                    <p className="mt-2 text-sm text-gray-700">Manage all screens in the system</p>
+                    <h1 className="text-lg font-semibold text-gray-900">FAQs</h1>
+                    <p className="mt-2 text-sm text-gray-700">Manage all FAQs in the system</p>
                 </div>
             </div>
             <div className="flex justify-end gap-3 mt-4">
                 <div className="flex w-full items-center justify-end gap-3">
-                    <TextField
+                    {/* <TextField
                         label={null}
                         variant="outlined"
                         size="small"
@@ -194,9 +236,9 @@ const Screens = () => {
                                 </InputAdornment>
                             ),
                         }}
-                    />
+                    /> */}
                     <button
-                      onClick={() => handleOpenDialog()}
+                        onClick={() => handleOpenDialog()}
                         className='cursor-pointer flex gap-2 items-center rounded ring-2 ring-inset ring-blue-600/20 px-4 py-2.5 bg-slate-700 text-sm text-white disabled:ring-gray-300'
                     >
                         <Add fontSize='12px' />
@@ -209,8 +251,8 @@ const Screens = () => {
             <div className="mt-4 w-full">
                 <DataTable
                     columns={columns}
-                    rows={[]} // Empty for now since API is commented out
-                    isLoading={false}
+                    rows={selector?.data?.data ?? []} // Empty for now since API is commented out
+                    isLoading={selector?.isFetching}
                     emptyMessage="No screens found"
                     pagination={
                         <TablePagination
@@ -226,26 +268,26 @@ const Screens = () => {
                     }
                 />
             </div>
-            {dialogOpen&&<ScreenContentDialog
+            {dialogOpen && <ScreenContentDialog
+                type='faq'
                 open={dialogOpen}
                 onClose={handleCloseDialog}
-                onSubmit={handleSubmit}
-                initialData={currentContent}
+                initialData={currentScreen}
                 isLoading={isLoading}
             />}
 
 
             {/* Confirmation Dialog for Delete */}
             <ConfirmationDialog
-                open={isOpenConfirmDialog}
-                onClose={handleCancelDelete}
-                onConfirm={handleConfirmDelete}
+                isOpen={isOpenConfirmDialog}
+                onNo={handleCancelDelete}
+                onYes={handleConfirmDelete}
                 title="Confirm Delete"
-                message="Are you sure you want to delete this screen?"
-                loading={false}
+                description="Are you sure you want to delete this screen?"
+                loading={isDeleting}
             />
         </div>
     );
 };
 
-export default Screens;
+export default FAQ;
