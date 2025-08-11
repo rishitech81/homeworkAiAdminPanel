@@ -220,8 +220,8 @@ const TermsOfUse = () => {
             {/* Header and Search Bar Row */}
             <div className="flex flex-col gap-2 md:flex-row justify-between items-start md:items-center">
                 <div className="sm:flex-auto w-full md:w-3/5">
-                    <h1 className="text-lg font-semibold text-gray-900">Help And Support</h1>
-                    <p className="mt-2 text-sm text-gray-700">Manage help and support in the system</p>
+                    <h1 className="text-lg font-semibold text-gray-900">Terms of Use</h1>
+                    <p className="mt-2 text-sm text-gray-700">Manage terms of use in the system</p>
                 </div>
             </div>
             <div className="flex justify-end gap-3 mt-4">

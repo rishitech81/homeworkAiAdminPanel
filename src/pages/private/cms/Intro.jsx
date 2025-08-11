@@ -103,14 +103,31 @@ const Intro = () => {
             )
         },
         {
-            field: 'dynamicImage',
-            headerName: 'Image',
+            field: 'darkImage',
+            headerName: 'Dark Image',
             width: 100,
             renderCell: ({ row }) => (
 
-                row?.dynamicImage ? (
+                row?.darkImage ? (
                     <img
-                        src={row.dynamicImage ? GetReplacedDocumentUrl(row.dynamicImage) : ""}
+                        src={row.darkImage ? GetReplacedDocumentUrl(row.darkImage) : ""}
+                        alt="image"
+                        className="w-10 h-10 object-cover rounded"
+                    />
+                ) : (
+                    <span className="text-gray-400">No image</span>
+                )
+            )
+        },
+        {
+            field: 'lightImage',
+            headerName: 'Light Image',
+            width: 100,
+            renderCell: ({ row }) => (
+
+                row?.lightImage ? (
+                    <img
+                        src={row.lightImage ? GetReplacedDocumentUrl(row.lightImage) : ""}
                         alt="Dynamic content"
                         className="w-10 h-10 object-cover rounded"
                     />
@@ -223,6 +240,10 @@ const Intro = () => {
         setRowsPerPage(newRowsPerPage);
         setPage(0);
     };
+
+    useEffect(() => {
+        console.log("Selector data:", selector?.data);
+    },[selector])
 
     return (
         <div className="">

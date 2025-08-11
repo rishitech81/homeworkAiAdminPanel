@@ -173,11 +173,12 @@ const ScreenContentDialog = ({
 }) => {
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
-  const [fileName, setFileName] = useState('');
+  const [darkFileName, setDarkFileName] = useState('');
+  const [lightFileName, setLightFileName] = useState('');
   const [submitted, setSubmitted] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
-  const [isImageUrl, setIsImageUrl] = useState(false);
-  const [imagePreview, setImagePreview] = useState('');
+  const [darkImagePreview, setDarkImagePreview] = useState('');
+  const [lightImagePreview, setLightImagePreview] = useState('');
   const [validationSchema, setValidationSchema] = useState(yup.object().shape({
     title: yup.string().required('Title is required').test(
       'is-not-empty',
@@ -205,9 +206,9 @@ const ScreenContentDialog = ({
             'Description is required',
             value => value && value.replace(/<[^>]*>/g, '').trim() !== ''
           ),
-          dynamicImage: yup
+          darkImage: yup
             .mixed()
-            .required('Please select an image')
+            .required('Please select a dark mode image')
             .test('is-valid-image', 'Please select a valid image (JPG, JPEG, PNG, or WEBP)', (value) => {
               // Case 1: Value is a File object (new upload)
               if (value instanceof File) {
@@ -227,7 +228,36 @@ const ScreenContentDialog = ({
               }
               
               // Case 3: Initial data has an image (editing scenario)
-              if (initialData?.dynamicImage) {
+              if (initialData?.darkImage) {
+                return true;
+              }
+              
+              // Case 4: No valid image provided
+              return false;
+            }),
+          lightImage: yup
+            .mixed()
+            .required('Please select a light mode image')
+            .test('is-valid-image', 'Please select a valid image (JPG, JPEG, PNG, or WEBP)', (value) => {
+              // Case 1: Value is a File object (new upload)
+              if (value instanceof File) {
+                const allowedTypes = ['image/jpeg', 'image/png', 'image/webp'];
+                const fileExtension = value.name.split('.').pop()?.toLowerCase();
+                const allowedExtensions = ['jpg', 'jpeg', 'png', 'webp'];
+                
+                // Check both MIME type and file extension
+                return allowedTypes.includes(value.type) && 
+                       fileExtension && 
+                       allowedExtensions.includes(fileExtension);
+              }
+              
+              // Case 2: Value is a string (existing URL)
+              if (typeof value === 'string') {
+                return true; // Assume it's a valid image URL
+              }
+              
+              // Case 3: Initial data has an image (editing scenario)
+              if (initialData?.lightImage) {
                 return true;
               }
               
@@ -267,32 +297,48 @@ const ScreenContentDialog = ({
     defaultValues: {
       title: '',
       description: '',
-      dynamicImage: null
+      darkImage: null,
+      lightImage: null
     },
     context: { initialData }, // Pass initialData to validation context
     mode: 'onChange',
     reValidateMode: 'onChange'
   });
 
-  const imageInput = watch('dynamicImage');
+  const darkImageInput = watch('darkImage');
+  const lightImageInput = watch('lightImage');
 
   useEffect(() => {
-    if (imageInput instanceof File) {
-      const file = imageInput;
-      setFileName(file.name);
-      setIsImageUrl(false);
+    if (darkImageInput instanceof File) {
+      const file = darkImageInput;
+      setDarkFileName(file.name);
 
       const reader = new FileReader();
       reader.onloadend = () => {
-        setImagePreview(reader.result);
+        setDarkImagePreview(reader.result);
       };
       reader.readAsDataURL(file);
-    } else if (typeof imageInput === 'string') {
-      setFileName('Current image');
-      setIsImageUrl(true);
-      setImagePreview(GetReplacedDocumentUrl(imageInput));
+    } else if (typeof darkImageInput === 'string') {
+      setDarkFileName('Current dark image');
+      setDarkImagePreview(GetReplacedDocumentUrl(darkImageInput));
     }
-  }, [imageInput]);
+  }, [darkImageInput]);
+
+  useEffect(() => {
+    if (lightImageInput instanceof File) {
+      const file = lightImageInput;
+      setLightFileName(file.name);
+
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setLightImagePreview(reader.result);
+      };
+      reader.readAsDataURL(file);
+    } else if (typeof lightImageInput === 'string') {
+      setLightFileName('Current light image');
+      setLightImagePreview(GetReplacedDocumentUrl(lightImageInput));
+    }
+  }, [lightImageInput]);
 
   useEffect(() => {
     if (initialData) {
@@ -301,17 +347,27 @@ const ScreenContentDialog = ({
       setValue('title', initialData.title || '');
       setValue('description', initialData.description || '');
 
-      if (initialData.dynamicImage) {
-        if (typeof initialData.dynamicImage === 'string') {
-          setFileName('Current image');
-          setIsImageUrl(true);
-          setValue('dynamicImage', initialData.dynamicImage);
-          setImagePreview(GetReplacedDocumentUrl(initialData.dynamicImage));
-        } else if (initialData.dynamicImage instanceof File) {
-          setFileName(initialData.dynamicImage.name);
-          setIsImageUrl(false);
-          setValue('dynamicImage', initialData.dynamicImage);
-          setImagePreview(URL.createObjectURL(initialData.dynamicImage));
+      if (initialData.darkImage) {
+        if (typeof initialData.darkImage === 'string') {
+          setDarkFileName('Current dark image');
+          setValue('darkImage', initialData.darkImage);
+          setDarkImagePreview(GetReplacedDocumentUrl(initialData.darkImage));
+        } else if (initialData.darkImage instanceof File) {
+          setDarkFileName(initialData.darkImage.name);
+          setValue('darkImage', initialData.darkImage);
+          setDarkImagePreview(URL.createObjectURL(initialData.darkImage));
+        }
+      }
+
+      if (initialData.lightImage) {
+        if (typeof initialData.lightImage === 'string') {
+          setLightFileName('Current light image');
+          setValue('lightImage', initialData.lightImage);
+          setLightImagePreview(GetReplacedDocumentUrl(initialData.lightImage));
+        } else if (initialData.lightImage instanceof File) {
+          setLightFileName(initialData.lightImage.name);
+          setValue('lightImage', initialData.lightImage);
+          setLightImagePreview(URL.createObjectURL(initialData.lightImage));
         }
       }
     } else {
@@ -323,21 +379,29 @@ const ScreenContentDialog = ({
   const resetForm = () => {
     setTitle('');
     setDescription('');
-    setFileName('');
-    setIsImageUrl(false);
-    setImagePreview('');
+    setDarkFileName('');
+    setLightFileName('');
+    setDarkImagePreview('');
+    setLightImagePreview('');
     setValue('title', '');
     setValue('description', '');
-    setValue('dynamicImage', null);
+    setValue('darkImage', null);
+    setValue('lightImage', null);
     reset();
   };
 
-  const handleClearImage = () => {
-    setFileName('');
-    setIsImageUrl(false);
-    setImagePreview('');
-    setValue('dynamicImage', null);
-    if (submitted) trigger('dynamicImage');
+  const handleClearDarkImage = () => {
+    setDarkFileName('');
+    setDarkImagePreview('');
+    setValue('darkImage', null);
+    if (submitted) trigger('darkImage');
+  };
+
+  const handleClearLightImage = () => {
+    setLightFileName('');
+    setLightImagePreview('');
+    setValue('lightImage', null);
+    if (submitted) trigger('lightImage');
   };
 
   const handleFormSubmit = async (data) => {
@@ -354,13 +418,24 @@ const ScreenContentDialog = ({
       formData.append('description', data.description);
 
       if (type === 'intro') {
-        if (data.dynamicImage instanceof File) {
-          formData.append('dynamicImage', data.dynamicImage);
-        } else if (typeof data.dynamicImage === 'string') {
+        if (data.darkImage instanceof File) {
+          formData.append('darkImage', data.darkImage);
+        } else if (typeof data.darkImage === 'string') {
           // Keep existing image URL
-          formData.append('dynamicImage', data.dynamicImage);
+          formData.append('darkImage', data.darkImage);
         } else if (!initialData) {
-          showToast('error', 'Please select an image');
+          showToast('error', 'Please select a dark mode image');
+          setIsLoading(false);
+          return;
+        }
+
+        if (data.lightImage instanceof File) {
+          formData.append('lightImage', data.lightImage);
+        } else if (typeof data.lightImage === 'string') {
+          // Keep existing image URL
+          formData.append('lightImage', data.lightImage);
+        } else if (!initialData) {
+          showToast('error', 'Please select a light mode image');
           setIsLoading(false);
           return;
         }
@@ -514,50 +589,95 @@ const ScreenContentDialog = ({
             )}
 
             {type === 'intro' && (
-              <Box>
-                <InputLabel sx={{ fontWeight: '500', mb: 1 }}>Image</InputLabel>
-                <Box display="flex" alignItems="center" gap={2}>
-                  <FileInputButton
-                    component="label"
-                    variant="outlined"
-                    startIcon={
-                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
-                        <path d="M19 13H13V19H11V13H5V11H11V5H13V11H19V13Z" fill="currentColor" />
-                      </svg>
-                    }
-                  >
-                    {fileName || 'Select an image'}
-                    <VisuallyHiddenInput
-                      type="file"
-                      accept="image/jpeg, image/png, image/webp"
-                      onChange={(e) => {
-                        const file = e.target.files?.[0];
-                        if (file) {
-                          setValue('dynamicImage', file);
-                        }
-                      }}
-                      disabled={isLoading}
-                    />
-                  </FileInputButton>
+              <>
+                <Box>
+                  <InputLabel sx={{ fontWeight: '500', mb: 1 }}>Dark Mode Image</InputLabel>
+                  <Box display="flex" alignItems="center" gap={2}>
+                    <FileInputButton
+                      component="label"
+                      variant="outlined"
+                      startIcon={
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+                          <path d="M19 13H13V19H11V13H5V11H11V5H13V11H19V13Z" fill="currentColor" />
+                        </svg>
+                      }
+                    >
+                      {darkFileName || 'Select dark image'}
+                      <VisuallyHiddenInput
+                        type="file"
+                        accept="image/jpeg, image/png, image/webp"
+                        onChange={(e) => {
+                          const file = e.target.files?.[0];
+                          if (file) {
+                            setValue('darkImage', file);
+                          }
+                        }}
+                        disabled={isLoading}
+                      />
+                    </FileInputButton>
 
-                  {imagePreview && (
-                    <PreviewImageBox>
-                      <img src={imagePreview} alt="Preview" />
-                      <ClosePreviewButton size="small" onClick={handleClearImage}>
-                        <CloseIcon fontSize="small" />
-                      </ClosePreviewButton>
-                    </PreviewImageBox>
+                    {darkImagePreview && (
+                      <PreviewImageBox>
+                        <img src={darkImagePreview} alt="Dark Mode Preview" />
+                        <ClosePreviewButton size="small" onClick={handleClearDarkImage}>
+                          <CloseIcon fontSize="small" />
+                        </ClosePreviewButton>
+                      </PreviewImageBox>
+                    )}
+                  </Box>
+                  {errors?.darkImage && (
+                    <Typography color="error" variant="caption" sx={{ mt: 1 }}>
+                      {errors.darkImage?.message}
+                    </Typography>
                   )}
                 </Box>
-                {errors?.dynamicImage && (
-                  <Typography color="error" variant="caption" sx={{ mt: 1 }}>
-                    {errors.dynamicImage?.message}
-                  </Typography>
-                )}
-                <Typography variant="caption" sx={{ display: 'block', mt: 1 }}>
+
+                <Box>
+                  <InputLabel sx={{ fontWeight: '500', mb: 1 }}>Light Mode Image</InputLabel>
+                  <Box display="flex" alignItems="center" gap={2}>
+                    <FileInputButton
+                      component="label"
+                      variant="outlined"
+                      startIcon={
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+                          <path d="M19 13H13V19H11V13H5V11H11V5H13V11H19V13Z" fill="currentColor" />
+                        </svg>
+                      }
+                    >
+                      {lightFileName || 'Select light image'}
+                      <VisuallyHiddenInput
+                        type="file"
+                        accept="image/jpeg, image/png, image/webp"
+                        onChange={(e) => {
+                          const file = e.target.files?.[0];
+                          if (file) {
+                            setValue('lightImage', file);
+                          }
+                        }}
+                        disabled={isLoading}
+                      />
+                    </FileInputButton>
+
+                    {lightImagePreview && (
+                      <PreviewImageBox>
+                        <img src={lightImagePreview} alt="Light Mode Preview" />
+                        <ClosePreviewButton size="small" onClick={handleClearLightImage}>
+                          <CloseIcon fontSize="small" />
+                        </ClosePreviewButton>
+                      </PreviewImageBox>
+                    )}
+                  </Box>
+                  {errors?.lightImage && (
+                    <Typography color="error" variant="caption" sx={{ mt: 1 }}>
+                      {errors.lightImage?.message}
+                    </Typography>
+                  )}
+                </Box>
+
+                <Typography variant="caption" sx={{ display: 'block', mt: -2 }}>
                   Accepted formats: JPG, JPEG, PNG, WEBP
                 </Typography>
-              </Box>
+              </>
             )}
           </Stack>
         </form>
