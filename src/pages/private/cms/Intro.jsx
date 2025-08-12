@@ -289,18 +289,18 @@ const Intro = () => {
                     rows={selector?.data?.data ?? []} // Empty for now since API is commented out
                     isLoading={selector?.isFetching}
                     emptyMessage="No screens found"
-                    pagination={
-                        <TablePagination
-                            rowsPerPageOptions={[5, 10, 25]}
-                            component="div"
-                            count={0} // Set to 0 since API is commented out
-                            rowsPerPage={rowsPerPage}
-                            page={page}
-                            onPageChange={handleChangePage}
-                            onRowsPerPageChange={handleChangeRowsPerPage}
-                            className="border-t border-gray-200"
-                        />
-                    }
+                    // pagination={
+                    //     <TablePagination
+                    //         rowsPerPageOptions={[5, 10, 25]}
+                    //         component="div"
+                    //         count={0} // Set to 0 since API is commented out
+                    //         rowsPerPage={rowsPerPage}
+                    //         page={page}
+                    //         onPageChange={handleChangePage}
+                    //         onRowsPerPageChange={handleChangeRowsPerPage}
+                    //         className="border-t border-gray-200"
+                    //     />
+                    // }
                 />
             </div>
             {dialogOpen && <ScreenContentDialog

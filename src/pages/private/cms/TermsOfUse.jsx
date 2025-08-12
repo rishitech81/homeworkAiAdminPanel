@@ -122,11 +122,11 @@ const TermsOfUse = () => {
                             <Edit fontSize="small" color="primary" />
                         </IconButton>
                     </Tooltip>
-                    <Tooltip title="Remove">
+                    {/* <Tooltip title="Remove">
                         <IconButton onClick={() => handleDeleteClick(row)}>
                             <Delete fontSize="small" color="error" />
                         </IconButton>
-                    </Tooltip>
+                    </Tooltip> */}
                 </div>
             )
         }
@@ -227,13 +227,13 @@ const TermsOfUse = () => {
             <div className="flex justify-end gap-3 mt-4">
                 <div className="flex w-full items-center justify-end gap-3">
                     
-                    <button
+                    {!selector?.data?.data&&<button
                         onClick={() => handleOpenDialog()}
                         className='cursor-pointer flex gap-2 items-center rounded ring-2 ring-inset ring-blue-600/20 px-4 py-2.5 bg-slate-700 text-sm text-white disabled:ring-gray-300'
                     >
                         <Add fontSize='12px' />
                         Create
-                    </button>
+                    </button>}
                 </div>
             </div>
 
@@ -244,25 +244,25 @@ const TermsOfUse = () => {
                     rows={selector?.data?.data ?? []} // Empty for now since API is commented out
                     isLoading={selector?.isFetching}
                     emptyMessage="No screens found"
-                    pagination={
-                        <TablePagination
-                            rowsPerPageOptions={[5, 10, 25]}
-                            component="div"
-                            count={0} // Set to 0 since API is commented out
-                            rowsPerPage={rowsPerPage}
-                            page={page}
-                            onPageChange={handleChangePage}
-                            onRowsPerPageChange={handleChangeRowsPerPage}
-                            className="border-t border-gray-200"
-                        />
-                    }
+                    // pagination={
+                    //     <TablePagination
+                    //         rowsPerPageOptions={[5, 10, 25]}
+                    //         component="div"
+                    //         count={0} // Set to 0 since API is commented out
+                    //         rowsPerPage={rowsPerPage}
+                    //         page={page}
+                    //         onPageChange={handleChangePage}
+                    //         onRowsPerPageChange={handleChangeRowsPerPage}
+                    //         className="border-t border-gray-200"
+                    //     />
+                    // }
                 />
             </div>
             {dialogOpen && <ScreenContentDialog
                 type='terms_of_use'
                 open={dialogOpen}
                 onClose={handleCloseDialog}
-                initialData={currentScreen??{}}
+                initialData={currentScreen}
                 isLoading={isLoading}
             />}
 

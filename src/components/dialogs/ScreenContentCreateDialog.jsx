@@ -390,6 +390,24 @@ const ScreenContentDialog = ({
     reset();
   };
 
+  useEffect(() => {
+    if(type==="help_and_support")
+    {
+      setTitle('Help And Support');
+      setValue('title', 'Help And Support');
+    }
+    if(type==="privacy_policy")
+    {
+      setTitle('Privacy Policy');
+      setValue('title', 'Privacy Policy');
+    }
+    if(type==="terms_of_use")
+    {
+      setTitle('Terms Of Use');
+      setValue('title', 'Terms Of Use');
+    }
+  },[type])
+
   const handleClearDarkImage = () => {
     setDarkFileName('');
     setDarkImagePreview('');
@@ -536,20 +554,24 @@ const ScreenContentDialog = ({
                 />
               </Box>
             ) : (
-              <QuillWrapper
-                label="Title"
-                value={title}
-                onChange={(value) => {
-                  setTitle(value);
-                  setValue('title', value);
-                  if (isDirty || submitted) {
-                    trigger('title');
-                  }
-                }}
-                placeholder="Enter title with formatting..."
-                error={!!errors.title}
-                helperText={errors.title?.message ?? ''}
-              />
+              // <QuillWrapper
+              //   label="Title"
+              //   value={title}
+              //   onChange={(value) => {
+              //     setTitle(value);
+              //     setValue('title', value);
+              //     if (isDirty || submitted) {
+              //       trigger('title');
+              //     }
+              //   }}
+              //   placeholder="Enter title with formatting..."
+              //   error={!!errors.title}
+              //   helperText={errors.title?.message ?? ''}
+              // />
+              <div className='flex items-center gap-2'>
+                <span className='font-semibold text-md'>Title:</span>
+                <span className='text-md'>{title??""}</span>
+              </div>
             )}
 
             {(type === 'intro' || type === 'faq') ? (
