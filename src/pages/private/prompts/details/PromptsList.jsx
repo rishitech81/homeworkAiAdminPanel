@@ -10,6 +10,7 @@ import {
 import { Visibility } from "@mui/icons-material";
 import DataTable from "../../../../components/tables/dataTable/Datatable";
 import { CommonBackButton } from "../../../../components/buttons/BackButton";
+import { GetReplacedDocumentUrl } from "../../../../utils/urlReplace/ReplaceDocumentUrl";
 
 
 
@@ -129,7 +130,7 @@ export const PromptsList = () => {
     if (['png', 'jpg', 'jpeg'].includes(extension)) {
       return (
         <img 
-          src={fileUrl} 
+          src={GetReplacedDocumentUrl(fileUrl)} 
           className="w-16 object-cover aspect-3/1 ml-2 rounded" 
           alt="uploaded content" 
         />
@@ -138,7 +139,7 @@ export const PromptsList = () => {
     
     return (
       <a 
-        href={fileUrl} 
+        href={GetReplacedDocumentUrl(fileUrl)} 
         target="_blank" 
         rel="noopener noreferrer" 
         className="ml-2 font-semibold px-2 text-xs py-1 rounded border border-blue-500"

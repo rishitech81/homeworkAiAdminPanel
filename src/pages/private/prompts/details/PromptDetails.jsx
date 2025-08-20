@@ -148,7 +148,7 @@ const ChatMessage = ({ content, selector }) => {
                             alt="Uploaded content"
                             className="w-full aspect-3/2 rounded-md object-cover border border-gray-200"
                         />
-                        <a href={fileUrl} target="_blank" rel="noopener noreferrer"
+                        <a href={GetReplacedDocumentUrl(fileUrl)} target="_blank" rel="noopener noreferrer"
                             // onClick={() => handleDownload(fileUrl, `image.${extension}`)}
                             className="absolute inset-0 rounded-md bg-black bg-opacity-0 group-hover:bg-black/40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all duration-200"
                         >
