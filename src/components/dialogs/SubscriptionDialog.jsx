@@ -11,6 +11,8 @@ const subscriptionSchema = yup.object().shape({
     title: yup.string().required('Please enter title').max(100, 'Title must be less than 100 characters'),
     description: yup.string().required('Please enter description').max(500, 'Description must be less than 500 characters'),
     price: yup.number().required('Please enter price').min(0, 'Price cannot be negative'),
+    tokensBalance: yup.number().required('Please enter tokens').min(0, 'Tokens cannot be negative'),
+    storage: yup.number().required('Please enter storage').min(0, 'Storage cannot be negative'),
     frequency: yup.string().required('Please enter frequency').oneOf(['monthly', 'yearly', 'quarterly', 'half_yearly'], 'Invalid frequency'),
     currency: yup.string().required('Please choose currency').oneOf(['USD', 'INR'], 'Invalid currency'),
     features: yup.array().of(
@@ -191,29 +193,29 @@ const SubscriptionDialog = ({ isOpen, onClose, onSubmit, initialData, isLoading 
                             )}
                         </div>
                         <div className="mb-2">
-                        <label className="block text-sm text-gray-700 mb-2" htmlFor="frequency">
-                            Frequency*
-                        </label>
-                        <Controller
-                            name="frequency"
-                            control={control}
-                            render={({ field }) => (
-                                <select
-                                    {...field}
-                                    id="frequency"
-                                    className={`w-full px-3 py-2 text-sm border rounded-md ${errors.frequency ? 'border-red-500' : 'border-gray-300'}`}
-                                >
-                                    <option value="monthly">Monthly</option>
-                                    <option value="yearly">Yearly</option>
-                                    <option value="quarterly">Quarterly</option>
-                                    <option value="half_yearly">Half Yearly</option>
-                                </select>
+                            <label className="block text-sm text-gray-700 mb-2" htmlFor="frequency">
+                                Frequency*
+                            </label>
+                            <Controller
+                                name="frequency"
+                                control={control}
+                                render={({ field }) => (
+                                    <select
+                                        {...field}
+                                        id="frequency"
+                                        className={`w-full px-3 py-2 text-sm border rounded-md ${errors.frequency ? 'border-red-500' : 'border-gray-300'}`}
+                                    >
+                                        <option value="monthly">Monthly</option>
+                                        <option value="yearly">Yearly</option>
+                                        <option value="quarterly">Quarterly</option>
+                                        <option value="half_yearly">Half Yearly</option>
+                                    </select>
+                                )}
+                            />
+                            {errors.frequency && (
+                                <p className="text-red-500 text-xs mt-1">{errors.frequency.message}</p>
                             )}
-                        />
-                        {errors.frequency && (
-                            <p className="text-red-500 text-xs mt-1">{errors.frequency.message}</p>
-                        )}
-                    </div>
+                        </div>
                         {/* <div>
                             <label className="block text-sm text-gray-700 mb-2" htmlFor="currency">
                                 Currency*
@@ -238,6 +240,51 @@ const SubscriptionDialog = ({ isOpen, onClose, onSubmit, initialData, isLoading 
                                 <p className="text-red-500 text-xs mt-1">{errors.currency.message}</p>
                             )}
                         </div> */}
+                    </div>
+                    <div className="grid grid-cols-2 gap-4 mb-2 px-6">
+                        <div>
+                            <label className="block text-sm text-gray-700 mb-2" htmlFor="price">
+                                Tokens*
+                            </label>
+                            <Controller
+                                name="tokensBalance"
+                                control={control}
+                                render={({ field }) => (
+                                    <input
+                                        {...field}
+                                        id="tokensBalance"
+                                        type="number"
+                                        step="0.01"
+                                        className={`w-full text-sm px-3 py-2 border rounded-md ${errors.tokensBalance ? 'border-red-500' : 'border-gray-300'}`}
+                                    />
+                                )}
+                            />
+                            {errors?.tokensBalance && (
+                                <p className="text-red-500 text-xs mt-1">{errors?.tokensBalance.message}</p>
+                            )}
+                        </div>
+                        <div>
+                            <label className="block text-sm text-gray-700 mb-2" htmlFor="price">
+                                Storage*
+                            </label>
+                            <Controller
+                                name="storage"
+                                control={control}
+                                render={({ field }) => (
+                                    <input
+                                        {...field}
+                                        id="storage"
+                                        type="number"
+                                        step="0.01"
+                                        className={`w-full text-sm px-3 py-2 border rounded-md ${errors.storage ? 'border-red-500' : 'border-gray-300'}`}
+                                    />
+                                )}
+                            />
+                            {errors.storage && (
+                                <p className="text-red-500 text-xs mt-1">{errors.storage.message}</p>
+                            )}
+                        </div>
+
                     </div>
 
                     {/* <div className="mb-2 px-6">

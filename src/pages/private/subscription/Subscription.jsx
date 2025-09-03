@@ -11,6 +11,8 @@ import { SubscriptionAction } from "../../../redux/reducers/subscription/Subscri
 import { useDispatch } from "react-redux";
 import { showToast } from "../../../components/toast/Toast";
 import DeleteRoundedIcon from '@mui/icons-material/DeleteRounded';
+import TokenImg from "../../../assets/common/token.png"
+import StorageImg from "../../../assets/common/storage.png"
 import ConfirmationDialog from "../../../components/dialogs/ConfirmationDialog";
 export const Subscription = () => {
     const [isOpenSubscriptionModal, setIsOpenSubscriptionModal] = useState(false)
@@ -99,6 +101,18 @@ export const Subscription = () => {
                                 if (data?.isActive) return (
                                     <div key={index} className="relative w-full p-4 bg-white border border-gray-200 rounded-lg shadow-sm sm:p-8">
                                         <h5 className="mb-2 text-xl font-medium text-gray-500 capitalize">{data?.title??""}</h5>
+                                        <div className="flex items-center mb-2 justify-between">
+                                            <div className="flex items-center gap-4">
+                                                <div className="flex items-center gap-1">
+                                                    <img src={TokenImg} alt="token" className="w-5 h-5" />  
+                                                    <span className="text-sm font-medium text-gray-500">{data?.tokensBalance??"0"} Tokens</span>
+                                                </div>
+                                                <div className="flex items-center gap-1">
+                                                    <img src={StorageImg} alt="storage" className="w-5 h-5" />
+                                                    <span className="text-sm font-medium text-gray-500">{data?.storage??"0"} MB Storage</span>
+                                                </div>
+                                            </div>
+                                        </div>
                                         <p className="text-slate-400 text-sm mb-2 ">{data?.description??""}</p>
                                         <div className="flex items-baseline text-gray-900">
                                             <span className="text-3xl font-semibold">{data?.currency === "INR" ? "₹" : data?.currency}</span>
