@@ -27,7 +27,7 @@ const types = [
     },
     {
         value: "go",
-        label: "Go"
+        label: "Basic"
     }
 ]
 

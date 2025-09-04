@@ -103,7 +103,7 @@ export const Subscription = () => {
                                     <div key={index} className="relative w-full p-4 bg-white border border-gray-200 rounded-lg shadow-sm sm:p-8">
                                         <h5 className="mb-2 text-xl font-medium text-gray-500 capitalize">{data?.title ?? ""}</h5>
                                         <div className="capitalize px-4 py-1 text-sm rounded-2xl text-[#FF7F23] border border-[#FF7F23] flex justify-between items-center w-fit mb-4 gap-2 font-semibold">
-                                         <span >{data?.type ?? ""}</span>
+                                         <span >{data?.type==="go"?"Basic":data?.type?? ""}</span>
                                          <img src={StarImg} alt="icon" className="h-4 w-4"/>
                                         </div>
                                        
@@ -115,7 +115,7 @@ export const Subscription = () => {
                                                 </div>
                                                 <div className="flex items-center gap-1">
                                                     <img src={StorageImg} alt="storage" className="w-5 h-5" />
-                                                    <span className="text-sm font-medium text-gray-500">{data?.storage ?? "0"} MB Storage</span>
+                                                    <span className="text-sm font-medium text-gray-500">{data?.storage ?? "0"} GB Storage</span>
                                                 </div>
                                             </div>
                                         </div>
