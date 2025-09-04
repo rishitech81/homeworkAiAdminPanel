@@ -18,7 +18,7 @@ import { SubjectsAction } from '../../../redux/reducers/subjects/Subjects';
 import { subjectsSelector } from '../../../redux/selectors/subjects/Subjects';
 import { showToast } from '../../../components/toast/Toast';
 import ConfirmationDialog from '../../../components/dialogs/ConfirmationDialog';
-
+import { SubjectsApi } from '../../../api/subjects/SubjectsApi';
 // Validation Schema
 const subjectSchema = {
     subject: {
@@ -34,7 +34,7 @@ const Subjects = () => {
     const [currentSubject, setCurrentSubject] = useState(null);
     const [isEditMode, setIsEditMode] = useState(false);
     const [isOpenConfirmDialog, setIsOpenConfirmDialog] = useState(false);
-
+    const [isSubmitting, setIsSubmitting] = useState(false);
     // React Hook Form setup
     const {
         register,
@@ -76,7 +76,7 @@ const Subjects = () => {
             setOpenModal(false);
             setIsOpenConfirmDialog(false);
             dispatch(SubjectsAction.clearMessage());
-            
+
             // Refresh the list
             const fetchParams = {
                 page: page + 1,
@@ -84,7 +84,7 @@ const Subjects = () => {
                 ...(searchText && { search: searchText })
             };
             dispatch(SubjectsAction.getAll(fetchParams));
-        } 
+        }
         else if (selector?.data?.status === false && selector?.data?.message && selector?.data?.page === undefined) {
             showToast('error', selector.data.message);
             dispatch(SubjectsAction.clearMessage());
@@ -108,7 +108,7 @@ const Subjects = () => {
             width: 100,
             renderCell: ({ row }) => (
                 <div className="font-medium text-gray-900">
-                    {row?.subject??""}
+                    {row?.subject ?? ""}
                 </div>
             )
         },
@@ -117,7 +117,7 @@ const Subjects = () => {
             headerName: 'Actions',
             width: 100,
             sortable: false, // Disable sorting for actions column
-        filterable: false, 
+            filterable: false,
             renderCell: ({ row }) => (
                 <Tooltip title="Edit">
                     <IconButton onClick={() => handleEditClick(row)}>
@@ -164,12 +164,54 @@ const Subjects = () => {
     };
 
     // Handle form submission
-    const onSubmit = (data) => {
+    const onSubmit = async (data) => {
         if (isEditMode) {
             const updatedData = { ...data, id: currentSubject.id };
-            dispatch(SubjectsAction.update(updatedData));
+            setIsSubmitting(true)
+            SubjectsApi?.update(updatedData).then((res) => {
+                setIsSubmitting(false)
+                if (res?.data?.status) {
+                    showToast('success', res.data.message);
+                    setCurrentSubject(null);
+                    setOpenModal(false);
+                    // Refresh the list
+                    const fetchParams = {
+                        page: page + 1,
+                        limit: rowsPerPage,
+                        ...(searchText && { search: searchText })
+                    };
+                    dispatch(SubjectsAction.getAll(fetchParams));
+                }
+                else {
+                    showToast('error', res?.data?.message);
+                }
+            }).catch((err) => {
+                setIsSubmitting(false)
+                showToast('error', 'An error occurred while updating the subject');
+            });
         } else {
-            dispatch(SubjectsAction.create(data));
+            setIsSubmitting(true)
+            SubjectsApi?.create(data).then((res) => {
+                setIsSubmitting(false)
+                if (res?.data?.status) {
+                    showToast('success', res.data.message);
+                    setCurrentSubject(null);
+                    setOpenModal(false);
+                    // Refresh the list
+                    const fetchParams = {
+                        page: page + 1,
+                        limit: rowsPerPage,
+                        ...(searchText && { search: searchText })
+                    };
+                    dispatch(SubjectsAction.getAll(fetchParams));
+                }
+                else {
+                    showToast('error', res?.data?.message);
+                }
+            }).catch((err) => {
+                setIsSubmitting(false)
+                showToast('error', 'An error occurred while updating the subject');
+            });
         }
     };
 
@@ -210,17 +252,15 @@ const Subjects = () => {
                     />
                     <button
                         onClick={handleAddClick}
-                        className='cursor-pointer flex gap-2 items-center rounded ring-2 ring-inset ring-blue-600/20 px-4 py-2.5 bg-slate-700 text-sm text-white disabled:ring-gray-300'
+                        className='cursor-pointer flex gap-2 items-center rounded ring-2 ring-inset ring-blue-600/20 px-4 py-2.5 bg-slate-700 text-sm text-white disabled:bg-slate-400 disabled:ring-0'
                         disabled={selector?.isFetching}
                     >
-                        {selector?.isFetching ? (
-                            <CircularProgress size={16} color="inherit" />
-                        ) : (
-                            <>
-                                <Add fontSize='12px' />
-                                Create
-                            </>
-                        )}
+                        
+                        <>
+                            <Add fontSize='12px' />
+                            Create
+                        </>
+
                     </button>
                 </div>
             </div>
@@ -266,8 +306,17 @@ const Subjects = () => {
                         {isEditMode ? 'Edit Subject' : 'Add New Subject'}
                     </h2>
                     <Tooltip title="Close">
-                        <IconButton 
-                            onClick={() => !selector?.isFetching && setOpenModal(false)} 
+                        <IconButton
+                            onClick={() => {
+                                if (!selector?.isFetching) {
+                                    reset();
+                                    setCurrentSubject(null);
+                                    setIsEditMode(false);
+                                    setOpenModal(false)
+                                }
+                            }
+                            }
+
                             size="small"
                             disabled={selector?.isFetching}
                         >
@@ -284,9 +333,8 @@ const Subjects = () => {
                         <input
                             id="subject"
                             type="text"
-                            className={`w-full px-3 py-2 text-sm border rounded-md ${
-                                errors.subject ? 'border-red-500' : 'border-gray-300'
-                            }`}
+                            className={`w-full px-3 py-2 text-sm border rounded-md ${errors.subject ? 'border-red-500' : 'border-gray-300'
+                                }`}
                             disabled={selector?.isFetching}
                             {...register("subject", subjectSchema.subject)}
                         />
@@ -298,7 +346,7 @@ const Subjects = () => {
                     <div className="flex justify-end space-x-3 p-6 py-4 bg-gray-100">
                         <button
                             type="button"
-                            onClick={() => setOpenModal(false)}
+                            onClick={() => { setOpenModal(false); reset(); setCurrentSubject(null); setIsEditMode(false); }}
                             className="cursor-pointer py-2.5 text-sm px-8 border border-gray-300 rounded hover:bg-gray-100 transition-colors duration-200"
                             disabled={selector?.isFetching}
                         >
@@ -306,14 +354,15 @@ const Subjects = () => {
                         </button>
                         <button
                             type="submit"
-                            className="cursor-pointer py-2.5 text-sm px-8 rounded flex justify-center items-center bg-slate-700 text-white"
+                            className="cursor-pointer py-2.5 text-sm px-8 rounded flex justify-center items-center bg-slate-700 text-white gap-2"
                             disabled={selector?.isFetching}
                         >
-                            {selector?.isFetching ? (
+                            {isSubmitting &&
                                 <CircularProgress color="inherit" size={20} sx={{ marginRight: "12px" }} />
-                            ) : (
-                                isEditMode ? 'Update' : 'Create'
-                            )}
+                            }
+
+                            {isEditMode ? 'Update' : 'Create'}
+
                         </button>
                     </div>
                 </form>

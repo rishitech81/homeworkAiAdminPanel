@@ -30,7 +30,7 @@ export const navItems = [
   },
   {
     path: "/subjects",
-    name: "Subjects",
+    name: "Chat Window Subjects",
     icon: <SubjectIcon sx={{fontSize:24}}/>
   },
   {

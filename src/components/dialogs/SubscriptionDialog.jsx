@@ -15,10 +15,21 @@ const subscriptionSchema = yup.object().shape({
     storage: yup.number().required('Please enter storage').min(0, 'Storage cannot be negative'),
     frequency: yup.string().required('Please enter frequency').oneOf(['monthly', 'yearly', 'quarterly', 'half_yearly'], 'Invalid frequency'),
     currency: yup.string().required('Please choose currency').oneOf(['USD', 'INR'], 'Invalid currency'),
+    type: yup.string().required('Please select plan type').oneOf(['pro', 'go'], 'Please select plan type'),
     features: yup.array().of(
         yup.string().required('Feature cannot be empty')
     ).min(1, 'At least one feature is required'),
 });
+const types = [
+    {
+        value: "pro",
+        label: "Pro"
+    },
+    {
+        value: "go",
+        label: "Go"
+    }
+]
 
 const SubscriptionDialog = ({ isOpen, onClose, onSubmit, initialData, isLoading }) => {
     const {
@@ -37,6 +48,7 @@ const SubscriptionDialog = ({ isOpen, onClose, onSubmit, initialData, isLoading 
             price: 0,
             frequency: 'monthly',
             currency: 'INR',
+            type: '',
             features: [''],
         }
     });
@@ -67,6 +79,7 @@ const SubscriptionDialog = ({ isOpen, onClose, onSubmit, initialData, isLoading 
                 price: 0,
                 frequency: 'monthly',
                 currency: 'INR',
+                type: '',
                 features: [''],
             });
         }
@@ -169,8 +182,7 @@ const SubscriptionDialog = ({ isOpen, onClose, onSubmit, initialData, isLoading 
                             <p className="text-red-500 text-xs mt-1">{errors.description.message}</p>
                         )}
                     </div>
-
-                    <div className="grid grid-cols-2 gap-4 mb-2 px-6">
+                    <div className="grid grid-cols-1 gap-4 mb-2 px-6">
                         <div>
                             <label className="block text-sm text-gray-700 mb-2" htmlFor="price">
                                 Price*
@@ -192,6 +204,35 @@ const SubscriptionDialog = ({ isOpen, onClose, onSubmit, initialData, isLoading 
                                 <p className="text-red-500 text-xs mt-1">{errors.price.message}</p>
                             )}
                         </div>
+                    </div>
+                    <div className="grid grid-cols-2 gap-4 mb-2 px-6">
+                        <div className="">
+                            <label className="block text-sm text-gray-700 mb-2" htmlFor="type">
+                                Plan Type*
+                            </label>
+                            <Controller
+                                name="type"
+                                control={control}
+                                render={({ field }) => (
+                                    <select
+                                        {...field}
+                                        id="type"
+                                        className={`w-full px-3 py-2 text-sm border rounded-md ${errors.type ? 'border-red-500' : 'border-gray-300'}`}
+                                    >
+                                        <option value="">Select Plan Type</option>
+                                        {types.map((typeOption) => (
+                                            <option key={typeOption.value} value={typeOption.value}>
+                                                {typeOption.label}
+                                            </option>
+                                        ))}
+                                    </select>
+                                )}
+                            />
+                            {errors.type && (
+                                <p className="text-red-500 text-xs mt-1">{errors.type.message}</p>
+                            )}
+                        </div>
+
                         <div className="mb-2">
                             <label className="block text-sm text-gray-700 mb-2" htmlFor="frequency">
                                 Frequency*
@@ -265,7 +306,7 @@ const SubscriptionDialog = ({ isOpen, onClose, onSubmit, initialData, isLoading 
                         </div>
                         <div>
                             <label className="block text-sm text-gray-700 mb-2" htmlFor="price">
-                                Storage*
+                                Storage (GB)*
                             </label>
                             <Controller
                                 name="storage"
@@ -280,8 +321,8 @@ const SubscriptionDialog = ({ isOpen, onClose, onSubmit, initialData, isLoading 
                                     />
                                 )}
                             />
-                            {errors.storage && (
-                                <p className="text-red-500 text-xs mt-1">{errors.storage.message}</p>
+                            {errors?.storage && (
+                                <p className="text-red-500 text-xs mt-1">{errors?.storage?.message}</p>
                             )}
                         </div>
 
