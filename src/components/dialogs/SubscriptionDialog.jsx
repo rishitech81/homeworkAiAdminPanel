@@ -20,6 +20,7 @@ const subscriptionSchema = yup.object().shape({
         yup.string().required('Feature cannot be empty')
     ).min(1, 'At least one feature is required'),
 });
+
 const types = [
     {
         value: "pro",
@@ -29,14 +30,14 @@ const types = [
         value: "go",
         label: "Basic"
     }
-]
+];
 
 const SubscriptionDialog = ({ isOpen, onClose, onSubmit, initialData, isLoading }) => {
     const {
         control,
         handleSubmit,
         reset,
-        formState: { errors, isSubmitted },
+        formState: { errors, isSubmitted, isDirty },
         watch,
         setValue,
         trigger,
@@ -54,7 +55,6 @@ const SubscriptionDialog = ({ isOpen, onClose, onSubmit, initialData, isLoading 
     });
 
     const features = watch('features') || [''];
-    const [showAddButton, setShowAddButton] = useState(false);
     const [isVisible, setIsVisible] = useState(false);
     const [isMounted, setIsMounted] = useState(false);
 
@@ -86,15 +86,12 @@ const SubscriptionDialog = ({ isOpen, onClose, onSubmit, initialData, isLoading 
     }, [initialData, isOpen, reset]);
 
     const addFeature = () => {
-        if (features[features.length - 1].trim() !== '') {
-            setValue('features', [...features, '']);
-            setShowAddButton(false);
-        }
+        setValue('features', [...features, '']);
     };
 
     const removeFeature = (index) => {
-        if (features.length > 1) {
-            const updatedFeatures = features.filter((_, i) => i !== index);
+        if (features?.length > 1) {
+            const updatedFeatures = features?.filter((_, i) => i !== index);
             setValue('features', updatedFeatures);
             trigger('features');
         }
@@ -104,10 +101,6 @@ const SubscriptionDialog = ({ isOpen, onClose, onSubmit, initialData, isLoading 
         const newFeatures = [...features];
         newFeatures[index] = value;
         setValue('features', newFeatures);
-
-        if (index === features.length - 1) {
-            setShowAddButton(value.trim() !== '');
-        }
     };
 
     if (!isMounted) return null;
@@ -153,12 +146,12 @@ const SubscriptionDialog = ({ isOpen, onClose, onSubmit, initialData, isLoading 
                                     {...field}
                                     id="title"
                                     type="text"
-                                    className={`w-full px-3 py-2 text-sm border rounded-md ${errors.title ? 'border-red-500' : 'border-gray-300'}`}
+                                    className={`w-full px-3 py-2 text-sm border rounded-md ${errors?.title ? 'border-red-500' : 'border-gray-300'}`}
                                 />
                             )}
                         />
-                        {errors.title && (
-                            <p className="text-red-500 text-xs mt-1">{errors.title.message}</p>
+                        {errors?.title && (
+                            <p className="text-red-500 text-xs mt-1">{errors?.title?.message}</p>
                         )}
                     </div>
 
@@ -174,12 +167,12 @@ const SubscriptionDialog = ({ isOpen, onClose, onSubmit, initialData, isLoading 
                                     {...field}
                                     id="description"
                                     rows={3}
-                                    className={`w-full text-sm px-3 py-2 border rounded-md ${errors.description ? 'border-red-500' : 'border-gray-300'}`}
+                                    className={`w-full text-sm px-3 py-2 border rounded-md ${errors?.description ? 'border-red-500' : 'border-gray-300'}`}
                                 />
                             )}
                         />
-                        {errors.description && (
-                            <p className="text-red-500 text-xs mt-1">{errors.description.message}</p>
+                        {errors?.description && (
+                            <p className="text-red-500 text-xs mt-1">{errors?.description?.message}</p>
                         )}
                     </div>
                     <div className="grid grid-cols-1 gap-4 mb-2 px-6">
@@ -196,12 +189,12 @@ const SubscriptionDialog = ({ isOpen, onClose, onSubmit, initialData, isLoading 
                                         id="price"
                                         type="number"
                                         step="0.01"
-                                        className={`w-full text-sm px-3 py-2 border rounded-md ${errors.price ? 'border-red-500' : 'border-gray-300'}`}
+                                        className={`w-full text-sm px-3 py-2 border rounded-md ${errors?.price ? 'border-red-500' : 'border-gray-300'}`}
                                     />
                                 )}
                             />
-                            {errors.price && (
-                                <p className="text-red-500 text-xs mt-1">{errors.price.message}</p>
+                            {errors?.price && (
+                                <p className="text-red-500 text-xs mt-1">{errors?.price?.message}</p>
                             )}
                         </div>
                     </div>
@@ -217,19 +210,19 @@ const SubscriptionDialog = ({ isOpen, onClose, onSubmit, initialData, isLoading 
                                     <select
                                         {...field}
                                         id="type"
-                                        className={`w-full px-3 py-2 text-sm border rounded-md ${errors.type ? 'border-red-500' : 'border-gray-300'}`}
+                                        className={`w-full px-3 py-2 text-sm border rounded-md ${errors?.type ? 'border-red-500' : 'border-gray-300'}`}
                                     >
                                         <option value="">Select Plan Type</option>
-                                        {types.map((typeOption) => (
-                                            <option key={typeOption.value} value={typeOption.value}>
-                                                {typeOption.label}
+                                        {types?.map((typeOption) => (
+                                            <option key={typeOption?.value} value={typeOption?.value}>
+                                                {typeOption?.label}
                                             </option>
                                         ))}
                                     </select>
                                 )}
                             />
-                            {errors.type && (
-                                <p className="text-red-500 text-xs mt-1">{errors.type.message}</p>
+                            {errors?.type && (
+                                <p className="text-red-500 text-xs mt-1">{errors?.type?.message}</p>
                             )}
                         </div>
 
@@ -244,7 +237,7 @@ const SubscriptionDialog = ({ isOpen, onClose, onSubmit, initialData, isLoading 
                                     <select
                                         {...field}
                                         id="frequency"
-                                        className={`w-full px-3 py-2 text-sm border rounded-md ${errors.frequency ? 'border-red-500' : 'border-gray-300'}`}
+                                        className={`w-full px-3 py-2 text-sm border rounded-md ${errors?.frequency ? 'border-red-500' : 'border-gray-300'}`}
                                     >
                                         <option value="monthly">Monthly</option>
                                         <option value="yearly">Yearly</option>
@@ -253,34 +246,10 @@ const SubscriptionDialog = ({ isOpen, onClose, onSubmit, initialData, isLoading 
                                     </select>
                                 )}
                             />
-                            {errors.frequency && (
-                                <p className="text-red-500 text-xs mt-1">{errors.frequency.message}</p>
+                            {errors?.frequency && (
+                                <p className="text-red-500 text-xs mt-1">{errors?.frequency?.message}</p>
                             )}
                         </div>
-                        {/* <div>
-                            <label className="block text-sm text-gray-700 mb-2" htmlFor="currency">
-                                Currency*
-                            </label>
-                            <Controller
-                                name="currency"
-                                control={control}
-                                render={({ field }) => (
-                                    <select
-                                        // disabled
-                                        {...field}
-                                        id="currency"
-                                        className={`w-full px-3 py-2 text-sm border rounded-md disabled:bg-gray-100 ${errors.currency ? 'border-red-500' : 'border-gray-300'}`}
-                                    >
-                                        <option value="INR">INR</option>
-                                        <option value="USD">USD</option>
-
-                                    </select>
-                                )}
-                            />
-                            {errors.currency && (
-                                <p className="text-red-500 text-xs mt-1">{errors.currency.message}</p>
-                            )}
-                        </div> */}
                     </div>
                     <div className="grid grid-cols-2 gap-4 mb-2 px-6">
                         <div>
@@ -296,12 +265,12 @@ const SubscriptionDialog = ({ isOpen, onClose, onSubmit, initialData, isLoading 
                                         id="tokensBalance"
                                         type="number"
                                         step="0.01"
-                                        className={`w-full text-sm px-3 py-2 border rounded-md ${errors.tokensBalance ? 'border-red-500' : 'border-gray-300'}`}
+                                        className={`w-full text-sm px-3 py-2 border rounded-md ${errors?.tokensBalance ? 'border-red-500' : 'border-gray-300'}`}
                                     />
                                 )}
                             />
                             {errors?.tokensBalance && (
-                                <p className="text-red-500 text-xs mt-1">{errors?.tokensBalance.message}</p>
+                                <p className="text-red-500 text-xs mt-1">{errors?.tokensBalance?.message}</p>
                             )}
                         </div>
                         <div>
@@ -317,7 +286,7 @@ const SubscriptionDialog = ({ isOpen, onClose, onSubmit, initialData, isLoading 
                                         id="storage"
                                         type="number"
                                         step="0.01"
-                                        className={`w-full text-sm px-3 py-2 border rounded-md ${errors.storage ? 'border-red-500' : 'border-gray-300'}`}
+                                        className={`w-full text-sm px-3 py-2 border rounded-md ${errors?.storage ? 'border-red-500' : 'border-gray-300'}`}
                                     />
                                 )}
                             />
@@ -325,96 +294,89 @@ const SubscriptionDialog = ({ isOpen, onClose, onSubmit, initialData, isLoading 
                                 <p className="text-red-500 text-xs mt-1">{errors?.storage?.message}</p>
                             )}
                         </div>
-
                     </div>
-
-                    {/* <div className="mb-2 px-6">
-                        <label className="block text-sm text-gray-700 mb-2" htmlFor="frequency">
-                            Frequency*
-                        </label>
-                        <Controller
-                            name="frequency"
-                            control={control}
-                            render={({ field }) => (
-                                <select
-                                    {...field}
-                                    id="frequency"
-                                    className={`w-full px-3 py-2 text-sm border rounded-md ${errors.frequency ? 'border-red-500' : 'border-gray-300'}`}
-                                >
-                                    <option value="monthly">Monthly</option>
-                                    <option value="yearly">Yearly</option>
-                                    <option value="quarterly">Quarterly</option>
-                                    <option value="half_yearly">Half Yearly</option>
-                                </select>
-                            )}
-                        />
-                        {errors.frequency && (
-                            <p className="text-red-500 text-xs mt-1">{errors.frequency.message}</p>
-                        )}
-                    </div> */}
 
                     <div className="mb-2 px-6">
                         <label className="block text-sm text-gray-700 mb-2">Features*</label>
 
-                        {features.map((feature, index) => (
-                            <div
-                                key={index}
-                                className="flex items-center mb-2 gap-2"
-                                style={{
-                                    transition: 'all 0.3s ease',
-                                    opacity: 1,
-                                    transform: 'translateY(0)'
-                                }}
-                            >
-                                <Controller
-                                    name={`features.${index}`}
-                                    control={control}
-                                    render={({ field }) => (
-                                        <input
-                                            {...field}
-                                            value={feature}
-                                            onChange={(e) => {
-                                                field.onChange(e);
-                                                handleFeatureChange(index, e.target.value);
-                                            }}
-                                            type="text"
-                                            className={`flex-1 px-3 py-2 text-sm border rounded-md ${errors.features?.[index] ? 'border-red-500' : 'border-gray-300'
-                                                }`}
-                                            placeholder="Enter feature"
-                                        />
+                        {features?.map((feature, index) => (
+                            <div key={index} className="mb-2">
+                                <div className="flex items-center gap-2">
+                                    <Controller
+                                        name={`features.${index}`}
+                                        control={control}
+                                        render={({ field }) => (
+                                            <input
+                                                {...field}
+                                                value={feature}
+                                                onChange={(e) => {
+                                                    field.onChange(e);
+                                                    handleFeatureChange(index, e.target.value);
+                                                }}
+                                                type="text"
+                                                className={`flex-1 px-3 py-2 text-sm border rounded-md ${errors?.features?.[index] ? 'border-red-500' : 'border-gray-300'
+                                                    }`}
+                                                placeholder="Enter feature"
+                                            />
+                                        )}
+                                    />
+                                    
+                                    {/* Show both Add and Delete buttons for the last index if there are features */}
+                                    {index === features?.length - 1 && features?.length > 0 && (
+                                        <>
+                                            <Tooltip title="Add feature">
+                                                <IconButton
+                                                    onClick={addFeature}
+                                                    className="border border-gray-300 rounded-md hover:bg-gray-100"
+                                                    size="small"
+                                                    style={{ transition: 'all 0.2s ease' }}
+                                                >
+                                                    <AddIcon sx={{ fontSize: 20 }} />
+                                                </IconButton>
+                                            </Tooltip>
+                                            
+                                            {features?.length > 1 && (
+                                                <Tooltip title="Remove feature">
+                                                    <IconButton
+                                                        onClick={() => removeFeature(index)}
+                                                        size="small"
+                                                        style={{ transition: 'all 0.2s ease' }}
+                                                    >
+                                                        <DeleteIcon sx={{ fontSize: 20, color: "red" }} />
+                                                    </IconButton>
+                                                </Tooltip>
+                                            )}
+                                        </>
                                     )}
-                                />
-                                {index === features.length - 1 ? (
-                                    showAddButton && (
-                                        <Tooltip title="Add feature">
+                                    
+                                    {/* Show only Delete button for non-last indices */}
+                                    {index !== features?.length - 1 && (
+                                        <Tooltip title="Remove feature">
                                             <IconButton
-                                                onClick={addFeature}
-                                                className="border border-gray-300 rounded-md hover:bg-gray-100"
+                                                onClick={() => removeFeature(index)}
                                                 size="small"
                                                 style={{ transition: 'all 0.2s ease' }}
                                             >
-                                                <AddIcon sx={{ fontSize: 20 }} />
+                                                <DeleteIcon sx={{ fontSize: 20, color: "red" }} />
                                             </IconButton>
                                         </Tooltip>
-                                    )
-                                ) : (
-                                    <Tooltip title="Remove feature">
-                                        <IconButton
-                                            onClick={() => removeFeature(index)}
-                                            size="small"
-                                            style={{ transition: 'all 0.2s ease' }}
-                                        >
-                                            <DeleteIcon sx={{ fontSize: 20, color: "red" }} />
-                                        </IconButton>
-                                    </Tooltip>
+                                    )}
+                                </div>
+                                
+                                {/* Show error message for individual feature */}
+                                {index>0&&errors?.features?.[index] && (
+                                    <p className="text-red-500 text-xs mt-1 ml-1">
+                                        {errors?.features?.[index]?.message}
+                                    </p>
                                 )}
                             </div>
                         ))}
 
-                        {(errors.features && typeof errors.features.message === 'string') && (
-                            <p className="text-red-500 text-xs mt-1">{errors.features.message}</p>
+                        {/* Show general features error */}
+                        {(errors?.features && typeof errors?.features?.message === 'string') && (
+                            <p className="text-red-500 text-xs mt-1">{errors?.features?.message}</p>
                         )}
-                        {(isSubmitted && features.length === 1 && features[0].trim() === '') && (
+                        {(isSubmitted && features?.length === 1 && features[0]?.trim() === '') && (
                             <p className="text-red-500 text-xs mt-1">At least one feature is required</p>
                         )}
                     </div>
