@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { NavLink } from "react-router-dom";
+import { NavLink, useLocation } from "react-router-dom";
 import { navItems } from "../../utils/navigationItems/SidebarNavigationItems";
 import Logo from "../../assets/brand/logo.png";
 import SettingsRoundedIcon from '@mui/icons-material/SettingsRounded';
@@ -8,6 +8,21 @@ import ExpandLessIcon from '@mui/icons-material/ExpandLess';
 
 const Sidebar = ({ isOpen, toggle }) => {
   const [openSubMenu, setOpenSubMenu] = useState(null);
+  const location = useLocation();
+
+  // Check if any child of a menu item is active
+  const isParentActive = (children) => {
+    return children?.some(child => location.pathname === child.path);
+  };
+
+  // Auto-open submenu if current path matches any child
+  React.useEffect(() => {
+    navItems.forEach((item, index) => {
+      if (item.children && isParentActive(item.children)) {
+        setOpenSubMenu(index);
+      }
+    });
+  }, [location.pathname]);
 
   const toggleSubMenu = (index) => {
     if (openSubMenu === index) {
@@ -15,6 +30,11 @@ const Sidebar = ({ isOpen, toggle }) => {
     } else {
       setOpenSubMenu(index);
     }
+  };
+
+  // Handle click on menu items without submenu
+  const handleMenuItemClick = () => {
+    setOpenSubMenu(null); // Collapse any open submenu
   };
 
   return (
@@ -57,12 +77,12 @@ const Sidebar = ({ isOpen, toggle }) => {
           <ul>
             {navItems.map((item, index) => (
               <li key={item.path || item.name}>
-                {item.children ? (
+                {item?.children ? (
                   <>
                     <div 
                       onClick={() => toggleSubMenu(index)}
-                      className={`flex items-center justify-between px-4 py-3 gap-2 hover:text-[#5d7fef] text-md cursor-pointer ${
-                        openSubMenu === index ? "text-[#3661eb]" : "text-[#b3b3b3]"
+                      className={`flex items-center font-semibold justify-between px-4 py-3 gap-2 hover:text-[#5d7fef] text-md cursor-pointer ${
+                        isParentActive(item.children) ? "text-[#3661eb]" : "text-[#b3b3b3]"
                       }`}
                     >
                       <div className="flex items-center gap-2">
@@ -77,15 +97,16 @@ const Sidebar = ({ isOpen, toggle }) => {
                     </div>
                     {openSubMenu === index && (
                       <ul className="ml-8">
-                        {item.children.map((child) => (
+                        {item?.children.map((child) => (
                           <li key={child.path}>
                             <NavLink
                               to={child.path}
                               className={({ isActive }) =>
-                                `flex items-center px-4 py-2 gap-2 hover:text-[#5d7fef] text-sm ${
+                                `flex items-center px-4 py-2 font-semibold gap-2 hover:text-[#5d7fef] text-sm ${
                                   isActive ? "text-[#3661eb]" : "text-[#b3b3b3]"
                                 }`
                               }
+                              onClick={handleMenuItemClick}
                             >
                               {child.name}
                             </NavLink>
@@ -98,10 +119,11 @@ const Sidebar = ({ isOpen, toggle }) => {
                   <NavLink
                     to={item.path}
                     className={({ isActive }) =>
-                      `flex items-center px-4 py-3 gap-2 hover:text-[#5d7fef] text-md ${
+                      `flex items-center font-semibold px-4 py-3 gap-2 hover:text-[#5d7fef] text-md ${
                         isActive ? "text-[#3661eb]" : "text-[#b3b3b3]"
                       }`
                     }
+                    onClick={handleMenuItemClick}
                   >
                     {item.icon}
                     {item.name}
@@ -111,12 +133,12 @@ const Sidebar = ({ isOpen, toggle }) => {
             ))}
           </ul>
         </nav>
-        <div className="flex flex-col w-full gap-2">
+        {/* <div className="flex flex-col w-full gap-2">
           <button disabled className="cursor-pointer flex items-center px-4 py-3 gap-2 hover:text-[#5d7fef]  text-md  text-[#b3b3b3]">
             <SettingsRoundedIcon sx={{ fontSize: 24 }} />
             <span>Settings</span>
           </button>
-        </div>
+        </div> */}
       </div>
     </div>
   );

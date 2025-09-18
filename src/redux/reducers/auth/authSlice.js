@@ -23,8 +23,34 @@ const auth = createSlice({
         updatePublicProfile: (state) => {
             state.isFetching = true
         },
+        updateProfilePic: (state, action) => {
+            if (action.payload) {
+                return {
+                    ...state,
+                    data: {
+                        ...state.data,
+                        profilePic: action.payload
+                    }
+                };
+            }
+        },
+        updateNameAndContact: (state, action) => {
+            if (action.payload) {
+                return {
+                    ...state,
+                    data: {
+                        ...state.data,
+                        contactNumber: action.payload.contactNumber,
+                        name: action.payload.name
+                    }
+                };
+            }
+        },
         updatePublicPassword: (state) => {
             state.isFetching = true
+        },
+        setProfilePic: (state, action) => {
+            state.data = action?.payload?.data;
         },
         success: (state, action) => {
             if (action?.payload?.data) {

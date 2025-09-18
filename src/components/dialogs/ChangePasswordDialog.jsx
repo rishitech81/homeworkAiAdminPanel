@@ -107,6 +107,7 @@ const ChangePasswordDialog = ({ isOpen, onClose, onSubmit, isUpdating }) => {
                     <div>
                         <label htmlFor="oldPassword" className="block text-sm/6 font-medium text-gray-900">
                             Current Password
+                            <span className='text-red-500'> *</span>
                         </label>
                         <div className="mt-2 relative">
                             <Controller
@@ -148,6 +149,7 @@ const ChangePasswordDialog = ({ isOpen, onClose, onSubmit, isUpdating }) => {
                     <div>
                         <label htmlFor="newPassword" className="block text-sm/6 font-medium text-gray-900">
                             New Password
+                            <span className='text-red-500'> *</span>
                         </label>
                         <div className="mt-2 relative">
                             <Controller
@@ -189,6 +191,7 @@ const ChangePasswordDialog = ({ isOpen, onClose, onSubmit, isUpdating }) => {
                     <div>
                         <label htmlFor="confirmPassword" className="block text-sm/6 font-medium text-gray-900">
                             Confirm Password
+                            <span className='text-red-500'> *</span>
                         </label>
                         <div className="mt-2 relative">
                             <Controller

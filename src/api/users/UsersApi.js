@@ -22,6 +22,7 @@ export const UsersApi = {
     updateStatus(params) {
         return axiosClient.put(Urls?.UPDATE_USER_STATUS,params);
     },
+    
     downloadUsers(params) {
         return axiosClient.get(Urls?.DOWNLOAD_USERS,{
             responseType: "blob", 

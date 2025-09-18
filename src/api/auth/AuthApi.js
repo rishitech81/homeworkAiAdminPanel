@@ -25,6 +25,16 @@ export const AuthApi = {
             }
         });
     },
+    updateProfile(params) {
+        return axiosClient.put(Urls?.ADMIN_PROFILE_UPDATE,params);
+    },
+    updateProfilePicture(params) {
+        return axiosClient.put(Urls?.ADMIN_PROFILE_PICTUREUPDATE,params,{
+            headers: {
+                'Content-Type': 'multipart/form-data'
+            }
+        });
+    },
 
     refresh_login(params) {
         return axiosClient.post(`${Urls.REFRESH_LOGIN}`, params);

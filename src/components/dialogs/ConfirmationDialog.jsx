@@ -7,6 +7,7 @@ const ConfirmationDialog = ({
     onNo,
     onYes,
     isOpen,
+    type="delete",
     loading=false
 }) => {
     if (!isOpen) return null;
@@ -27,7 +28,7 @@ const ConfirmationDialog = ({
                     </button>
                     <button
                         onClick={onYes}
-                        className="px-4 py-1 flex items-center justify-center gap-2 cursor-pointer text-sm rounded-md bg-red-600 text-white hover:bg-red-700 transition"
+                        className={`px-4 py-1 flex items-center justify-center gap-2 cursor-pointer text-sm rounded-md ${type==="update"?"bg-amber-500 hover:bg-amber-700":"bg-red-600 hover:bg-red-700"} text-white  transition`}
                     >
                         {loading&&<CircularProgress size={20} color="white"/>}
                         Yes

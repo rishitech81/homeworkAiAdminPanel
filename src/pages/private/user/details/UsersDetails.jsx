@@ -15,6 +15,7 @@ import {
 import { Visibility } from "@mui/icons-material";
 import DataTable from "../../../../components/tables/dataTable/Datatable";
 import { CommonBackButton } from "../../../../components/buttons/BackButton";
+import { GetReplacedDocumentUrl } from "../../../../utils/urlReplace/ReplaceDocumentUrl";
 
 const tabs = [
   { id: 0, label: "Subscriptions", filter: "subscription" },
@@ -147,7 +148,7 @@ export const UsersDetails = () => {
     if (['png', 'jpg', 'jpeg'].includes(extension)) {
       return (
         <img
-          src={fileUrl}
+          src={GetReplacedDocumentUrl(fileUrl)}
           className="w-16 object-cover aspect-3/1 ml-2 rounded"
           alt="uploaded content"
         />

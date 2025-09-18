@@ -9,7 +9,7 @@ export const Urls = {
     //Subscription
     CREATE_SUBSCRIPTION: "/subscription/create",
     UPDATE_SUBSCRIPTION: "/subscription/update",
-    GETALL_SUBSCRIPTION: "/subscription/get-all?page=1&limit=10",
+    GETALL_SUBSCRIPTION: "/subscription/get-all",
     DELETE_SUBSCRIPTION: "/subscription/delete",
 
     DASHBOARD_COUNT:'/user/dashboard/count',
@@ -22,6 +22,8 @@ export const Urls = {
     GET_ALL_USERS: '/user/get-all',
     SINGLE_GET_USERS: '/user/get?userId=',
     UPDATE_USER_STATUS: '/user/update-status',
+    ADMIN_PROFILE_UPDATE: '/user/update',
+    ADMIN_PROFILE_PICTUREUPDATE: '/user/update-profile-picture',
     DOWNLOAD_USERS: '/user/download',
     GET_FILTERED_TAB_DETAILS: '/user/get-details?userId=',
     GET_FILTERED_NOTES: '/subject/get-all-notes',

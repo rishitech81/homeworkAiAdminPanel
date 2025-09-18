@@ -26,7 +26,7 @@ export const BaseRouting = () => {
       response => response,
       async error => {
         const originalRequest = error.config;
-        
+
         if (error.response?.status === 401 && !originalRequest._retry) {
           if (isRefreshing) {
             // If already refreshing, add to queue
@@ -37,10 +37,10 @@ export const BaseRouting = () => {
               });
             });
           }
-          
+
           isRefreshing = true;
           originalRequest._retry = true;
-          
+
           try {
             const refreshToken = localStorage.getItem("refreshToken");
             if (refreshToken) {
@@ -58,7 +58,7 @@ export const BaseRouting = () => {
             isRefreshing = false;
           }
         }
-        
+
         return Promise.reject(error);
       }
     );
@@ -72,14 +72,14 @@ export const BaseRouting = () => {
     const initializeApp = async () => {
       const refreshToken = localStorage.getItem("refreshToken");
       const accessToken = localStorage.getItem("accessToken");
-      
+
       if (refreshToken && accessToken) {
         try {
           // Set the initial token while we refresh
           axiosClient.defaults.headers.common = {
             'Authorization': `Bearer ${accessToken}`
           };
-          
+
           await dispatch(authActions.refreshLogin({ token: refreshToken }));
         } catch (error) {
           logout();
@@ -98,6 +98,10 @@ export const BaseRouting = () => {
           'Authorization': 'Bearer ' + selector?.data?.accessToken
         };
         localStorage.setItem("accessToken", selector?.data?.accessToken);
+        localStorage.setItem("name", selector?.data?.name);
+        localStorage.setItem("email", selector?.data?.email);
+        selector?.data?.contactNumber && localStorage.setItem("contactNumber", selector?.data?.contactNumber);
+        selector?.data?.profilePic && localStorage.setItem("profilePic", selector?.data?.profilePic);
         login();
       } else if (selector?.data?.status === false) {
         logout();
@@ -110,7 +114,7 @@ export const BaseRouting = () => {
   }, [selector]);
 
   if (!isAppReady) {
-    return <div className="h-screen w-full flex justify-center items-center text-[#3661eb]"><CircularProgress sx={{fontSize:40}}/> Loading...</div>;
+    return <div className="h-screen w-full flex justify-center items-center text-[#3661eb]"><CircularProgress sx={{ fontSize: 40 }} /> Loading...</div>;
   }
 
   return (

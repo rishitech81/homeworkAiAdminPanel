@@ -328,7 +328,7 @@ const Subjects = () => {
                 <form onSubmit={handleSubmit(onSubmit)}>
                     <div className="mb-2 px-6">
                         <label className="block text-sm text-gray-700 mb-2" htmlFor="subject">
-                            Subject Name*
+                            Subject Name <span className='text-red-500'>*</span>
                         </label>
                         <input
                             id="subject"

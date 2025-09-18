@@ -10,7 +10,10 @@ import AddIcon from '@mui/icons-material/Add';
 const subscriptionSchema = yup.object().shape({
     title: yup.string().required('Please enter title').max(100, 'Title must be less than 100 characters'),
     description: yup.string().required('Please enter description').max(500, 'Description must be less than 500 characters'),
-    price: yup.number().required('Please enter price').min(0, 'Price cannot be negative'),
+    price: yup.number()
+        .required('Please enter price')
+        .min(0.01, 'Price must be greater than 0')
+        .positive('Price must be greater than 0'),
     tokensBalance: yup.number().required('Please enter tokens').min(0, 'Tokens cannot be negative'),
     storage: yup.number().required('Please enter storage').min(0, 'Storage cannot be negative'),
     frequency: yup.string().required('Please enter frequency').oneOf(['monthly', 'yearly', 'quarterly', 'half_yearly'], 'Invalid frequency'),
@@ -102,7 +105,7 @@ const SubscriptionDialog = ({ isOpen, onClose, onSubmit, initialData, isLoading 
         newFeatures[index] = value;
         setValue('features', newFeatures);
     };
-
+    useEffect(() => { console.log("errors:", errors) }, [errors])
     if (!isMounted) return null;
 
     return (
@@ -136,7 +139,7 @@ const SubscriptionDialog = ({ isOpen, onClose, onSubmit, initialData, isLoading 
                 <form onSubmit={handleSubmit(onSubmit)}>
                     <div className="mb-2 px-6">
                         <label className="block text-sm text-gray-700 mb-2" htmlFor="title">
-                            Title*
+                            Title <span className='text-red-500'>*</span>
                         </label>
                         <Controller
                             name="title"
@@ -157,7 +160,7 @@ const SubscriptionDialog = ({ isOpen, onClose, onSubmit, initialData, isLoading 
 
                     <div className="mb-2 px-6">
                         <label className="block text-sm text-gray-700 mb-2" htmlFor="description">
-                            Description*
+                            Description <span className='text-red-500'>*</span>
                         </label>
                         <Controller
                             name="description"
@@ -178,7 +181,7 @@ const SubscriptionDialog = ({ isOpen, onClose, onSubmit, initialData, isLoading 
                     <div className="grid grid-cols-1 gap-4 mb-2 px-6">
                         <div>
                             <label className="block text-sm text-gray-700 mb-2" htmlFor="price">
-                                Price*
+                                Price <span className='text-red-500'>*</span>
                             </label>
                             <Controller
                                 name="price"
@@ -190,6 +193,67 @@ const SubscriptionDialog = ({ isOpen, onClose, onSubmit, initialData, isLoading 
                                         type="number"
                                         step="0.01"
                                         className={`w-full text-sm px-3 py-2 border rounded-md ${errors?.price ? 'border-red-500' : 'border-gray-300'}`}
+                                        onKeyDown={(e) => {
+                                            // Prevent 'e', 'E', and more than 2 decimal places
+                                            if (e.key === 'e' || e.key === 'E'||e.key==='-'||e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+                                                e.preventDefault();
+                                            }
+
+                                            // Get current value and cursor position
+                                            const currentValue = e.target.value;
+                                            const decimalIndex = currentValue.indexOf('.');
+
+                                            // If there's a decimal point and user is typing after it
+                                            if (decimalIndex !== -1 && e.target.selectionStart > decimalIndex) {
+                                                // Count existing decimal digits
+                                                const decimalDigits = currentValue.length - decimalIndex - 1;
+
+                                                // If already 2 decimal digits, prevent any further input after decimal
+                                                if (decimalDigits >= 2 &&
+                                                    e.key !== 'Backspace' &&
+                                                    e.key !== 'Delete' &&
+                                                    e.key !== 'ArrowLeft' &&
+                                                    e.key !== 'ArrowRight' &&
+                                                    e.key !== 'Tab') {
+                                                    e.preventDefault();
+                                                }
+                                            }
+                                        }}
+                                        onWheel={(e) => {
+                                            // Prevent input value change on scroll
+                                            e.target.blur();
+                                        }}
+                                        onChange={(e) => {
+                                            const value = e.target.value;
+
+                                            // If there's a decimal point
+                                            if (value.includes('.')) {
+                                                const parts = value.split('.');
+
+                                                // If more than 2 digits after decimal, truncate to 2
+                                                if (parts[1] && parts[1].length > 2) {
+                                                    e.target.value = `${parts[0]}.${parts[1].substring(0, 2)}`;
+                                                }
+                                            }
+
+                                            // Update the form field
+                                            field.onChange(e);
+                                        }}
+                                        onBlur={(e) => {
+                                            // Ensure exactly 2 decimal places on blur
+                                            if (e.target.value) {
+                                                const numValue = parseFloat(e.target.value);
+                                                if (!isNaN(numValue)) {
+                                                    e.target.value = numValue.toFixed(2);
+                                                    field.onChange(e.target.value);
+                                                }
+                                            }
+                                        }}
+                                        style={{
+                                            MozAppearance: 'textfield',
+                                            WebkitAppearance: 'none',
+                                            margin: 0
+                                        }}
                                     />
                                 )}
                             />
@@ -201,7 +265,7 @@ const SubscriptionDialog = ({ isOpen, onClose, onSubmit, initialData, isLoading 
                     <div className="grid grid-cols-2 gap-4 mb-2 px-6">
                         <div className="">
                             <label className="block text-sm text-gray-700 mb-2" htmlFor="type">
-                                Plan Type*
+                                Plan Type <span className='text-red-500'>*</span>
                             </label>
                             <Controller
                                 name="type"
@@ -228,7 +292,7 @@ const SubscriptionDialog = ({ isOpen, onClose, onSubmit, initialData, isLoading 
 
                         <div className="mb-2">
                             <label className="block text-sm text-gray-700 mb-2" htmlFor="frequency">
-                                Frequency*
+                                Frequency <span className='text-red-500'>*</span>
                             </label>
                             <Controller
                                 name="frequency"
@@ -254,7 +318,7 @@ const SubscriptionDialog = ({ isOpen, onClose, onSubmit, initialData, isLoading 
                     <div className="grid grid-cols-2 gap-4 mb-2 px-6">
                         <div>
                             <label className="block text-sm text-gray-700 mb-2" htmlFor="price">
-                                Tokens*
+                                Tokens <span className='text-red-500'>*</span>
                             </label>
                             <Controller
                                 name="tokensBalance"
@@ -266,6 +330,66 @@ const SubscriptionDialog = ({ isOpen, onClose, onSubmit, initialData, isLoading 
                                         type="number"
                                         step="0.01"
                                         className={`w-full text-sm px-3 py-2 border rounded-md ${errors?.tokensBalance ? 'border-red-500' : 'border-gray-300'}`}
+                                        onKeyDown={(e) => {
+                                            // Prevent 'e', 'E', and more than 2 decimal places
+                                            if (e.key === 'e' || e.key === 'E'||e.key==='-'||e.key==='.'||e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+                                                e.preventDefault();
+                                            }
+
+                                            // Get current value and cursor position
+                                            const currentValue = e.target.value;
+                                            const decimalIndex = currentValue.indexOf('.');
+
+                                            // If there's a decimal point and user is typing after it
+                                            if (decimalIndex !== -1 && e.target.selectionStart > decimalIndex) {
+                                                // Count existing decimal digits
+                                                const decimalDigits = currentValue.length - decimalIndex - 1;
+
+                                                // If already 2 decimal digits, prevent any further input after decimal
+                                                if (decimalDigits >= 2 &&
+                                                    e.key !== 'Backspace' &&
+                                                    e.key !== 'Delete' &&
+                                                    e.key !== 'ArrowLeft' &&
+                                                    e.key !== 'ArrowRight' &&
+                                                    e.key !== 'Tab') {
+                                                    e.preventDefault();
+                                                }
+                                            }
+                                        }}
+                                        onWheel={(e) => {
+                                            // Prevent input value change on scroll
+                                            e.target.blur();
+                                        }}
+                                        onChange={(e) => {
+                                            const value = e.target.value;
+
+                                            // If there's a decimal point
+                                            if (value.includes('.')) {
+                                                const parts = value.split('.');
+                                                // If more than 2 digits after decimal, truncate to 2
+                                                if (parts[1] && parts[1].length > 2) {
+                                                    e.target.value = `${parts[0]}.${parts[1].substring(0, 2)}`;
+                                                }
+                                            }
+
+                                            // Update the form field
+                                            field.onChange(e);
+                                        }}
+                                        onBlur={(e) => {
+                                            // Ensure exactly 2 decimal places on blur
+                                            if (e.target.value) {
+                                                const numValue = parseFloat(e.target.value);
+                                                if (!isNaN(numValue)) {
+                                                    e.target.value = numValue.toFixed(2);
+                                                    field.onChange(e.target.value);
+                                                }
+                                            }
+                                        }}
+                                        style={{
+                                            MozAppearance: 'textfield',
+                                            WebkitAppearance: 'none',
+                                            margin: 0
+                                        }}
                                     />
                                 )}
                             />
@@ -275,7 +399,7 @@ const SubscriptionDialog = ({ isOpen, onClose, onSubmit, initialData, isLoading 
                         </div>
                         <div>
                             <label className="block text-sm text-gray-700 mb-2" htmlFor="price">
-                                Storage (GB)*
+                                Storage (GB) <span className='text-red-500'>*</span>
                             </label>
                             <Controller
                                 name="storage"
@@ -287,6 +411,67 @@ const SubscriptionDialog = ({ isOpen, onClose, onSubmit, initialData, isLoading 
                                         type="number"
                                         step="0.01"
                                         className={`w-full text-sm px-3 py-2 border rounded-md ${errors?.storage ? 'border-red-500' : 'border-gray-300'}`}
+                                        onKeyDown={(e) => {
+                                            // Prevent 'e', 'E', and more than 2 decimal places
+                                            if (e.key === 'e' || e.key === 'E'||e.key==='-'||e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+                                                e.preventDefault();
+                                            }
+
+                                            // Get current value and cursor position
+                                            const currentValue = e.target.value;
+                                            const decimalIndex = currentValue.indexOf('.');
+
+                                            // If there's a decimal point and user is typing after it
+                                            if (decimalIndex !== -1 && e.target.selectionStart > decimalIndex) {
+                                                // Count existing decimal digits
+                                                const decimalDigits = currentValue.length - decimalIndex - 1;
+
+                                                // If already 2 decimal digits, prevent any further input after decimal
+                                                if (decimalDigits >= 2 &&
+                                                    e.key !== 'Backspace' &&
+                                                    e.key !== 'Delete' &&
+                                                    e.key !== 'ArrowLeft' &&
+                                                    e.key !== 'ArrowRight' &&
+                                                    e.key !== 'Tab') {
+                                                    e.preventDefault();
+                                                }
+                                            }
+                                        }}
+                                        onWheel={(e) => {
+                                            // Prevent input value change on scroll
+                                            e.target.blur();
+                                        }}
+                                        onChange={(e) => {
+                                            const value = e.target.value;
+
+                                            // If there's a decimal point
+                                            if (value.includes('.')) {
+                                                const parts = value.split('.');
+
+                                                // If more than 2 digits after decimal, truncate to 2
+                                                if (parts[1] && parts[1].length > 2) {
+                                                    e.target.value = `${parts[0]}.${parts[1].substring(0, 2)}`;
+                                                }
+                                            }
+
+                                            // Update the form field
+                                            field.onChange(e);
+                                        }}
+                                        onBlur={(e) => {
+                                            // Ensure exactly 2 decimal places on blur
+                                            if (e.target.value) {
+                                                const numValue = parseFloat(e.target.value);
+                                                if (!isNaN(numValue)) {
+                                                    e.target.value = numValue.toFixed(2);
+                                                    field.onChange(e.target.value);
+                                                }
+                                            }
+                                        }}
+                                        style={{
+                                            MozAppearance: 'textfield',
+                                            WebkitAppearance: 'none',
+                                            margin: 0
+                                        }}
                                     />
                                 )}
                             />
@@ -297,7 +482,7 @@ const SubscriptionDialog = ({ isOpen, onClose, onSubmit, initialData, isLoading 
                     </div>
 
                     <div className="mb-2 px-6">
-                        <label className="block text-sm text-gray-700 mb-2">Features*</label>
+                        <label className="block text-sm text-gray-700 mb-2">Features <span className='text-red-500'>*</span></label>
 
                         {features?.map((feature, index) => (
                             <div key={index} className="mb-2">
@@ -320,7 +505,7 @@ const SubscriptionDialog = ({ isOpen, onClose, onSubmit, initialData, isLoading 
                                             />
                                         )}
                                     />
-                                    
+
                                     {/* Show both Add and Delete buttons for the last index if there are features */}
                                     {index === features?.length - 1 && features?.length > 0 && (
                                         <>
@@ -334,7 +519,7 @@ const SubscriptionDialog = ({ isOpen, onClose, onSubmit, initialData, isLoading 
                                                     <AddIcon sx={{ fontSize: 20 }} />
                                                 </IconButton>
                                             </Tooltip>
-                                            
+
                                             {features?.length > 1 && (
                                                 <Tooltip title="Remove feature">
                                                     <IconButton
@@ -348,7 +533,7 @@ const SubscriptionDialog = ({ isOpen, onClose, onSubmit, initialData, isLoading 
                                             )}
                                         </>
                                     )}
-                                    
+
                                     {/* Show only Delete button for non-last indices */}
                                     {index !== features?.length - 1 && (
                                         <Tooltip title="Remove feature">
@@ -362,9 +547,9 @@ const SubscriptionDialog = ({ isOpen, onClose, onSubmit, initialData, isLoading 
                                         </Tooltip>
                                     )}
                                 </div>
-                                
+
                                 {/* Show error message for individual feature */}
-                                {index>0&&errors?.features?.[index] && (
+                                {index > 0 && errors?.features?.[index] && (
                                     <p className="text-red-500 text-xs mt-1 ml-1">
                                         {errors?.features?.[index]?.message}
                                     </p>

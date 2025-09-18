@@ -215,23 +215,23 @@ const ScreenContentDialog = ({
                 const allowedTypes = ['image/jpeg', 'image/png', 'image/webp'];
                 const fileExtension = value.name.split('.').pop()?.toLowerCase();
                 const allowedExtensions = ['jpg', 'jpeg', 'png', 'webp'];
-                
+
                 // Check both MIME type and file extension
-                return allowedTypes.includes(value.type) && 
-                       fileExtension && 
-                       allowedExtensions.includes(fileExtension);
+                return allowedTypes.includes(value.type) &&
+                  fileExtension &&
+                  allowedExtensions.includes(fileExtension);
               }
-              
+
               // Case 2: Value is a string (existing URL)
               if (typeof value === 'string') {
                 return true; // Assume it's a valid image URL
               }
-              
+
               // Case 3: Initial data has an image (editing scenario)
               if (initialData?.darkImage) {
                 return true;
               }
-              
+
               // Case 4: No valid image provided
               return false;
             }),
@@ -244,23 +244,23 @@ const ScreenContentDialog = ({
                 const allowedTypes = ['image/jpeg', 'image/png', 'image/webp'];
                 const fileExtension = value.name.split('.').pop()?.toLowerCase();
                 const allowedExtensions = ['jpg', 'jpeg', 'png', 'webp'];
-                
+
                 // Check both MIME type and file extension
-                return allowedTypes.includes(value.type) && 
-                       fileExtension && 
-                       allowedExtensions.includes(fileExtension);
+                return allowedTypes.includes(value.type) &&
+                  fileExtension &&
+                  allowedExtensions.includes(fileExtension);
               }
-              
+
               // Case 2: Value is a string (existing URL)
               if (typeof value === 'string') {
                 return true; // Assume it's a valid image URL
               }
-              
+
               // Case 3: Initial data has an image (editing scenario)
               if (initialData?.lightImage) {
                 return true;
               }
-              
+
               // Case 4: No valid image provided
               return false;
             })
@@ -391,22 +391,19 @@ const ScreenContentDialog = ({
   };
 
   useEffect(() => {
-    if(type==="help_and_support")
-    {
+    if (type === "help_and_support") {
       setTitle('Help And Support');
       setValue('title', 'Help And Support');
     }
-    if(type==="privacy_policy")
-    {
+    if (type === "privacy_policy") {
       setTitle('Privacy Policy');
       setValue('title', 'Privacy Policy');
     }
-    if(type==="terms_of_use")
-    {
+    if (type === "terms_of_use") {
       setTitle('Terms Of Use');
       setValue('title', 'Terms Of Use');
     }
-  },[type])
+  }, [type])
 
   const handleClearDarkImage = () => {
     setDarkFileName('');
@@ -538,7 +535,7 @@ const ScreenContentDialog = ({
           <Stack spacing={3}>
             {(type === 'intro' || type === 'faq') ? (
               <Box>
-                <InputLabel sx={{ mb: 1, fontWeight: '500' }}>Title</InputLabel>
+                <InputLabel sx={{ mb: 1, fontWeight: '500' }}>Title <span className='text-red-500'>*</span></InputLabel>
                 <TextField
                   fullWidth
                   value={title}
@@ -570,13 +567,13 @@ const ScreenContentDialog = ({
               // />
               <div className='flex items-center gap-2'>
                 <span className='font-semibold text-md'>Title:</span>
-                <span className='text-md'>{title??""}</span>
+                <span className='text-md'>{title ?? ""}</span>
               </div>
             )}
 
             {(type === 'intro' || type === 'faq') ? (
               <Box>
-                <InputLabel sx={{ mb: 1, fontWeight: '500' }}>Description</InputLabel>
+                <InputLabel sx={{ mb: 1, fontWeight: '500' }}>Description <span className='text-red-500'>*</span></InputLabel>
                 <TextField
                   fullWidth
                   multiline
@@ -595,7 +592,10 @@ const ScreenContentDialog = ({
               </Box>
             ) : (
               <QuillWrapper
-                label="Description"
+                label={<>
+                  Description
+                  <span className='text-red-500'> *</span>
+                </>}
                 value={description}
                 onChange={(value) => {
                   setDescription(value);
@@ -613,7 +613,7 @@ const ScreenContentDialog = ({
             {type === 'intro' && (
               <>
                 <Box>
-                  <InputLabel sx={{ fontWeight: '500', mb: 1 }}>Dark Mode Image</InputLabel>
+                  <InputLabel sx={{ fontWeight: '500', mb: 1 }}>Dark Mode Image <span className='text-red-500'>*</span></InputLabel>
                   <Box display="flex" alignItems="center" gap={2}>
                     <FileInputButton
                       component="label"
@@ -655,7 +655,7 @@ const ScreenContentDialog = ({
                 </Box>
 
                 <Box>
-                  <InputLabel sx={{ fontWeight: '500', mb: 1 }}>Light Mode Image</InputLabel>
+                  <InputLabel sx={{ fontWeight: '500', mb: 1 }}>Light Mode Image <span className='text-red-500'>*</span></InputLabel>
                   <Box display="flex" alignItems="center" gap={2}>
                     <FileInputButton
                       component="label"
