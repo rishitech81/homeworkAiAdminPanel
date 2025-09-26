@@ -9,7 +9,7 @@ import { UsersApi } from '../../../api/users/UsersApi';
 import { showToast } from '../../../components/toast/Toast';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import DataTable from '../../../components/tables/dataTable/Datatable';
-import { Avatar, Chip, FormControlLabel, Switch, TablePagination, TextField } from '@mui/material';
+import { Avatar, Button, Chip, FormControlLabel, Switch, TablePagination, TextField } from '@mui/material';
 
 const Users = () => {
   const dispatch = useDispatch();
@@ -25,7 +25,7 @@ const Users = () => {
   const [order, setOrder] = useState('desc');
   const [debouncedSearchText, setDebouncedSearchText] = useState('');
   const navigate = useNavigate();
-  
+
   // Get pagination from URL or use defaults
   const [searchParams, setSearchParams] = useSearchParams();
   const initialPage = parseInt(searchParams.get('page')) || 0;
@@ -132,11 +132,11 @@ const Users = () => {
     try {
       setIsDownloading(true);
       const response = await UsersApi.downloadUsers();
-      
+
       if (response.data.type === 'application/json') {
         const jsonData = await response.data.text();
         const errorData = JSON.parse(jsonData);
-        
+
         if (errorData.status === false) {
           showToast('warning', errorData.message || 'No users found to download');
         } else {
@@ -232,7 +232,7 @@ const Users = () => {
       renderCell: ({ row }) => (
         <FormControlLabel
           control={
-            <Switch 
+            <Switch
               checked={row?.isActive}
               onChange={() => {
                 setSelectedUserId(row?.id);
@@ -248,7 +248,7 @@ const Users = () => {
                   opacity: row?.isActive ? 1 : 1,
                 },
               }}
-              color={row?.isActive?"success":"error"}
+              color={row?.isActive ? "success" : "error"}
             />
           }
           label={row?.isActive ? "Active" : "Inactive"}
@@ -283,14 +283,21 @@ const Users = () => {
             placeholder="Search by name or email"
             className="w-full md:w-[300px] bg-white"
           />
-          <button
+          <Button
+            onClick={handleDownload}
+            disabled={isDownloading}
+            variant="contained"
+            color="primary"
+            sx={{ display:"flex",alignItems:"center",justifyContent:"center",gap:1 }}
+          >
+            {/* <button
             onClick={handleDownload}
             disabled={isDownloading}
             className='cursor-pointer flex gap-2 items-center rounded ring-2 ring-inset ring-blue-600/20 px-4 py-2.5 bg-slate-700 text-sm text-white disabled:ring-gray-300'
-          >
+          > */}
             <CloudDownload fontSize='12px' />
             {isDownloading ? "Downloading..." : "Download"}
-          </button>
+          </Button>
         </div>
       </div>
       <div className="mt-4 w-full">

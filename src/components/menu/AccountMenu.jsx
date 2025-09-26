@@ -203,14 +203,16 @@ export default function AccountMenu({ isOpenConfirmation, isOpenChangePassword }
             aria-expanded={open ? 'true' : undefined}
           >
             <Avatar
+            className='shadow-lg'
               sx={{
                 width: 42,
                 height: 42,
                 textTransform: "uppercase",
                 fontSize: '18px',
-                backgroundColor: '#b0b0b0c6'
+                backgroundColor: '#b0b0b0c6',
+                objectFit:'cover'
               }}
-              src={getAuthData()?.profilePic && GetReplacedDocumentUrl(getAuthData()?.profilePic)}
+              src={!isAvatarLoading&&getAuthData()?.profilePic && GetReplacedDocumentUrl(getAuthData()?.profilePic)}
             >
               {isAvatarLoading ?
                 <CircularProgress

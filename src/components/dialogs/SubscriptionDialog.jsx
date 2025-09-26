@@ -3,7 +3,7 @@ import { useForm, Controller } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import * as yup from 'yup';
 import CloseIcon from '@mui/icons-material/Close';
-import { CircularProgress, IconButton, Tooltip } from '@mui/material';
+import { Button, CircularProgress, IconButton, Tooltip } from '@mui/material';
 import DeleteIcon from '@mui/icons-material/Delete';
 import AddIcon from '@mui/icons-material/Add';
 
@@ -195,7 +195,7 @@ const SubscriptionDialog = ({ isOpen, onClose, onSubmit, initialData, isLoading 
                                         className={`w-full text-sm px-3 py-2 border rounded-md ${errors?.price ? 'border-red-500' : 'border-gray-300'}`}
                                         onKeyDown={(e) => {
                                             // Prevent 'e', 'E', and more than 2 decimal places
-                                            if (e.key === 'e' || e.key === 'E'||e.key==='-'||e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+                                            if (e.key === 'e' || e.key === 'E' || e.key === '-' || e.key === 'ArrowUp' || e.key === 'ArrowDown') {
                                                 e.preventDefault();
                                             }
 
@@ -332,7 +332,7 @@ const SubscriptionDialog = ({ isOpen, onClose, onSubmit, initialData, isLoading 
                                         className={`w-full text-sm px-3 py-2 border rounded-md ${errors?.tokensBalance ? 'border-red-500' : 'border-gray-300'}`}
                                         onKeyDown={(e) => {
                                             // Prevent 'e', 'E', and more than 2 decimal places
-                                            if (e.key === 'e' || e.key === 'E'||e.key==='-'||e.key==='.'||e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+                                            if (e.key === 'e' || e.key === 'E' || e.key === '-' || e.key === '.' || e.key === 'ArrowUp' || e.key === 'ArrowDown') {
                                                 e.preventDefault();
                                             }
 
@@ -413,7 +413,7 @@ const SubscriptionDialog = ({ isOpen, onClose, onSubmit, initialData, isLoading 
                                         className={`w-full text-sm px-3 py-2 border rounded-md ${errors?.storage ? 'border-red-500' : 'border-gray-300'}`}
                                         onKeyDown={(e) => {
                                             // Prevent 'e', 'E', and more than 2 decimal places
-                                            if (e.key === 'e' || e.key === 'E'||e.key==='-'||e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+                                            if (e.key === 'e' || e.key === 'E' || e.key === '-' || e.key === 'ArrowUp' || e.key === 'ArrowDown') {
                                                 e.preventDefault();
                                             }
 
@@ -566,21 +566,31 @@ const SubscriptionDialog = ({ isOpen, onClose, onSubmit, initialData, isLoading 
                         )}
                     </div>
 
-                    <div className="flex justify-end space-x-3 p-6 py-4 bg-gray-100">
-                        <button
+                    <div className="flex justify-end gap-4 space-x-3 p-6 py-4 bg-gray-100">
+                        <Button variant='outlined' color='error' onClick={onClose}>Cancel</Button>
+                        {/* <button
                             type="button"
                             onClick={onClose}
                             className="cursor-pointer py-2.5 text-sm px-8 border border-gray-300 rounded hover:bg-gray-100 transition-colors duration-200"
                         >
                             Cancel
-                        </button>
-                        <button
+                        </button> */}
+                        <Button
+                            onClick={handleSubmit(onSubmit)}
+                            variant="contained"
+                            color="primary"
+                            sx={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 1, }}
+                        >
+                            {isLoading && <CircularProgress color="white" size={20} sx={{ marginRight: "12px" }} />}
+                            {initialData ? 'Update' : 'Create'}
+                        </Button>
+                        {/* <button
                             type="submit"
                             className="cursor-pointer py-2.5 text-sm px-8 rounded bg-slate-700 text-white"
                         >
                             {isLoading && <CircularProgress color="white" size={20} sx={{ marginRight: "12px" }} />}
                             {initialData ? 'Update' : 'Create'}
-                        </button>
+                        </button> */}
                     </div>
                 </form>
             </div>

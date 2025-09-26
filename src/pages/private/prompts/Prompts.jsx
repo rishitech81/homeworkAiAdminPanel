@@ -165,7 +165,7 @@ const Prompts = () => {
             fullWidth
             size="small"
             variant="outlined"
-            placeholder="Search prompts..."
+            placeholder="Search users..."
             value={searchText}
             onChange={handleSearchChange}
             InputProps={{

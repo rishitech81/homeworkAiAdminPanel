@@ -82,7 +82,7 @@ const Sidebar = ({ isOpen, toggle }) => {
                     <div 
                       onClick={() => toggleSubMenu(index)}
                       className={`flex items-center font-semibold justify-between px-4 py-3 gap-2 hover:text-[#5d7fef] text-md cursor-pointer ${
-                        isParentActive(item.children) ? "text-[#3661eb]" : "text-[#b3b3b3]"
+                        isParentActive(item.children) ? "text-[#4793FF]" : "text-[#b3b3b3]"
                       }`}
                     >
                       <div className="flex items-center gap-2">
@@ -103,7 +103,7 @@ const Sidebar = ({ isOpen, toggle }) => {
                               to={child.path}
                               className={({ isActive }) =>
                                 `flex items-center px-4 py-2 font-semibold gap-2 hover:text-[#5d7fef] text-sm ${
-                                  isActive ? "text-[#3661eb]" : "text-[#b3b3b3]"
+                                  isActive ? "text-[#4793FF]" : "text-[#b3b3b3]"
                                 }`
                               }
                               onClick={handleMenuItemClick}
@@ -120,7 +120,7 @@ const Sidebar = ({ isOpen, toggle }) => {
                     to={item.path}
                     className={({ isActive }) =>
                       `flex items-center font-semibold px-4 py-3 gap-2 hover:text-[#5d7fef] text-md ${
-                        isActive ? "text-[#3661eb]" : "text-[#b3b3b3]"
+                        isActive ? "text-[#4793FF]" : "text-[#b3b3b3]"
                       }`
                     }
                     onClick={handleMenuItemClick}

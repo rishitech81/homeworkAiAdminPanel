@@ -301,7 +301,7 @@ const PromptDetails = () => {
     return (
         <div className="w-full shadow-lg rounded-lg">
             {/* Header */}
-            <div className="flex justify-between items-center px-4 py-2 bg-[#60B5FF] rounded-t-lg ">
+            <div className="flex justify-between items-center px-4 py-2 bg-gradient-to-r from-[#FF7F23] to-[#4793FF] rounded-t-lg ">
                 <div className="flex items-center gap-2 ">
                     <button onClick={()=>{window.history.back()}} className='cursor-pointer text-white flex justify-center items-center'><ChevronLeft color='white' fontSize='medium'/></button>
                     <div className="h-12 w-12 rounded-full bg-white backdrop-blur-sm border border-white/30 shadow-sm flex items-center justify-center">

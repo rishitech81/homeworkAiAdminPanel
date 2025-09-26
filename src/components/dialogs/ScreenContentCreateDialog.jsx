@@ -717,6 +717,7 @@ const ScreenContentDialog = ({
         <Button
           onClick={() => { onClose(false); resetForm(); }}
           variant="outlined"
+          color='error'
           disabled={isLoading}
           sx={{ px: 3 }}
         >

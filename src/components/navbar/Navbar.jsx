@@ -5,7 +5,7 @@ import AccountMenu from "../menu/AccountMenu";
 const Navbar = ({ toggleSidebar,isOpen,isOpenConfirmation,isOpenChangePassword }) => {
   
   return (
-    <nav className={`bg-white shadow-sm fixed top-0 h-[60px]  ${isOpen?"lg:left-[250px] w-full md:w-[calc(100%-250px)]":"lg:left-0 w-full transition-all duration-300 ease-in-out"} right-0 h-16 flex items-center justify-between px-6 z-50`}>
+    <nav className={`bg-white shadow-sm fixed top-0 h-[60px]  ${isOpen?"lg:left-[250px] w-full lg:w-[calc(100%-250px)]":"lg:left-0 w-full transition-all duration-300 ease-in-out"} right-0 h-16 flex items-center justify-between px-6 z-50`}>
       <div className="flex items-center">
         <button
           onClick={toggleSidebar}

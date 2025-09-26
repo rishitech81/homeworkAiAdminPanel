@@ -78,7 +78,7 @@ const PrivateLayout = ({ children }) => {
         }`}
       >
         <Navbar toggleSidebar={toggleSidebar} isOpen={isSidebarOpen} isOpenConfirmation={()=>{setIsOpenConfirmationDialog(true)}} isOpenChangePassword={()=>{setIsOpenChangePassword(true)}}/>
-        <div className={`h-[calc(100%-24px)] bg-[#f6f7f9]  overflow-auto p-6  ${isSidebarOpen?" ml-0 md:ml-[250px] w-full md:w-[calc(100%-250px)]":"w-full"}`}><PrivateRouting/></div>
+        <div className={`h-[calc(100%-24px)] bg-[#f6f7f9]  overflow-auto p-6  ${isSidebarOpen?" ml-0 lg:ml-[250px] w-full lg:w-[calc(100%-250px)]":"w-full"}`}><PrivateRouting/></div>
       </div>
       {/* Overlay for mobile when sidebar is open */}
       {isSidebarOpen && isMobile && (

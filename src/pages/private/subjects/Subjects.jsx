@@ -9,7 +9,8 @@ import {
     TextField,
     InputAdornment,
     CircularProgress,
-    Dialog
+    Dialog,
+    Button
 } from '@mui/material';
 import { Edit, Add, Search } from '@mui/icons-material';
 import { useSearchParams } from 'react-router-dom';
@@ -250,18 +251,15 @@ const Subjects = () => {
                             ),
                         }}
                     />
-                    <button
-                        onClick={handleAddClick}
-                        className='cursor-pointer flex gap-2 items-center rounded ring-2 ring-inset ring-blue-600/20 px-4 py-2.5 bg-slate-700 text-sm text-white disabled:bg-slate-400 disabled:ring-0'
-                        disabled={selector?.isFetching}
+                    <Button
+                        onClick={() => { handleAddClick() }}
+                        variant="contained"
+                        color="primary"
+                        sx={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 1, }}
                     >
-                        
-                        <>
-                            <Add fontSize='12px' />
-                            Create
-                        </>
-
-                    </button>
+                        <Add fontSize='12px' />
+                        Create
+                    </Button>
                 </div>
             </div>
 
@@ -343,27 +341,28 @@ const Subjects = () => {
                         )}
                     </div>
 
-                    <div className="flex justify-end space-x-3 p-6 py-4 bg-gray-100">
-                        <button
-                            type="button"
+                    <div className="flex justify-end space-x-3 gap-4 p-6 py-4 bg-gray-100">
+                        <Button
+                            variant='outlined'
+                            color='error'
                             onClick={() => { setOpenModal(false); reset(); setCurrentSubject(null); setIsEditMode(false); }}
-                            className="cursor-pointer py-2.5 text-sm px-8 border border-gray-300 rounded hover:bg-gray-100 transition-colors duration-200"
-                            disabled={selector?.isFetching}
+                           disabled={selector?.isFetching}
                         >
                             Cancel
-                        </button>
-                        <button
-                            type="submit"
-                            className="cursor-pointer py-2.5 text-sm px-8 rounded flex justify-center items-center bg-slate-700 text-white gap-2"
+                        </Button>
+                        <Button
+                            onClick={handleSubmit(onSubmit)}
+                            variant="contained"
+                            color="primary"
                             disabled={selector?.isFetching}
+                            sx={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 1, }}
                         >
                             {isSubmitting &&
                                 <CircularProgress color="inherit" size={20} sx={{ marginRight: "12px" }} />
                             }
-
                             {isEditMode ? 'Update' : 'Create'}
+                        </Button>
 
-                        </button>
                     </div>
                 </form>
             </Dialog>

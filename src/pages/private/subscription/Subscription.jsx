@@ -45,6 +45,7 @@ import CloseIcon from '@mui/icons-material/Close';
 import { SubjectsApi } from "../../../api/subjects/SubjectsApi";
 import { SubscriptionApi } from "../../../api/subscription/SubscriptionApi";
 import TaskAltRoundedIcon from '@mui/icons-material/TaskAltRounded';
+import { Add } from "@mui/icons-material";
 
 export const Subscription = () => {
     const [isOpenSubscriptionModal, setIsOpenSubscriptionModal] = useState(false)
@@ -160,7 +161,7 @@ export const Subscription = () => {
                 if (res?.data?.status) {
                     showToast('success', res.data.message);
                     setSelectedVal()
-                     setIsOpenConfirmDialog(false)
+                    setIsOpenConfirmDialog(false)
                     // Refresh the list
                     const fetchParams = {
                         page: page + 1,
@@ -177,8 +178,8 @@ export const Subscription = () => {
                 showToast('error', 'An error occurred while updating the subscription');
             });
             setStatusChangeSubscription(null)
-        } 
-       
+        }
+
     }
 
     const handleNo = () => {
@@ -423,7 +424,17 @@ export const Subscription = () => {
                         }}
                         className="w-full md:w-auto"
                     />
-                    <button onClick={() => { handleToggleSubscriptionModal(true) }} className="cursor-pointer py-2.5 text-sm px-8 rounded bg-slate-700 text-white whitespace-nowrap">Create</button>
+                    <Button
+                        onClick={() => { handleToggleSubscriptionModal(true) }}
+                        variant="contained"
+                        color="primary"
+                        sx={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 1, }}
+                    >
+                        <Add fontSize='12px' />
+                        Create
+                    </Button>
+                    {/* <button className="cursor-pointer py-2.5 text-sm px-8 rounded bg-slate-700 text-white whitespace-nowrap">
+                        Create</button> */}
                 </div>
             </div>
 
@@ -489,7 +500,7 @@ export const Subscription = () => {
                     <Box className="grid grid-cols-1 md:grid-cols-2 gap-2">
                         {selectedFeatures?.map((feature, index) => (
                             <div key={index} className="flex items-center p-2 bg-amber-500/20 rounded-md">
-                                <TaskAltRoundedIcon sx={{color:"#fd9a00"}} className="mt-0.5 mr-2 flex-shrink-0" />
+                                <TaskAltRoundedIcon sx={{ color: "#fd9a00" }} className="mt-0.5 mr-2 flex-shrink-0" />
                                 <span className="text-sm">{feature}</span>
                             </div>
                         ))}

@@ -7,11 +7,17 @@ import {
 } from '@mui/material';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
 
+const StyledTableHeaderRow = styled(TableRow)(({ theme }) => ({
+  '&:first-of-type': {
+    background: 'linear-gradient(90deg, #FF7F23 0%, #4793FF 100%)',
+  },
+}));
+
 const StyledTableCell = styled(TableCell)(({ theme }) => ({
   [`&.${tableCellClasses.head}`]: {
-    backgroundColor: '#60B5FF',
     color: theme.palette.common.white,
     fontWeight: 'bold',
+    border: 'none', // Remove borders for seamless look
   },
   [`&.${tableCellClasses.body}`]: {
     fontSize: 14,
@@ -76,8 +82,8 @@ const DataTable = ({
     <>
       <TableContainer component={Paper}>
         <Table sx={{ minWidth: 700 }}>
-          <TableHead>
-            <TableRow>
+          <StyledTableHeaderRow>
+            {/* <TableRow> */}
               {columns.map((column) => (
                 <StyledTableCell key={column.field} align={column.align || 'left'} style={{ width: column.width }}>
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
@@ -94,8 +100,8 @@ const DataTable = ({
                   </div>
                 </StyledTableCell>
               ))}
-            </TableRow>
-          </TableHead>
+            {/* </TableRow> */}
+          </StyledTableHeaderRow>
           <TableBody>
             {isLoading ? (
               <TableRow>

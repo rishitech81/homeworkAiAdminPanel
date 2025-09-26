@@ -9,7 +9,8 @@ import {
     TextField,
     InputAdornment,
     CircularProgress,
-    Dialog
+    Dialog,
+    Button
 } from '@mui/material';
 import { Edit, Add, Search, Delete } from '@mui/icons-material';
 import { useSearchParams, useNavigate } from 'react-router-dom';
@@ -242,13 +243,15 @@ const HelpAndSupport = () => {
                             ),
                         }}
                     /> */}
-                    {!selector?.data?.data&&<button
-                        onClick={() => handleOpenDialog()}
-                        className='cursor-pointer flex gap-2 items-center rounded ring-2 ring-inset ring-blue-600/20 px-4 py-2.5 bg-slate-700 text-sm text-white disabled:ring-gray-300'
+                    {!selector?.data?.data&&<Button
+                        onClick={handleOpenDialog}
+                        variant="contained"
+                        color="primary"
+                        sx={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 1 }}
                     >
                         <Add fontSize='12px' />
                         Create
-                    </button>}
+                    </Button>}
                 </div>
             </div>
 

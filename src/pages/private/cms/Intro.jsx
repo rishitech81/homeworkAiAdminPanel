@@ -9,7 +9,8 @@ import {
     TextField,
     InputAdornment,
     CircularProgress,
-    Dialog
+    Dialog,
+    Button
 } from '@mui/material';
 import { Edit, Add, Search, Delete } from '@mui/icons-material';
 import { useSearchParams, useNavigate } from 'react-router-dom';
@@ -85,13 +86,13 @@ const Intro = () => {
 
     // Define columns for DataTable
     const columns = [
-        
+
         {
             field: 'title',
             headerName: 'Title',
             width: 250,
             renderCell: ({ row }) => (
-                <span>{ row?.title ?? ""}</span>
+                <span>{row?.title ?? ""}</span>
             )
         },
         {
@@ -99,7 +100,7 @@ const Intro = () => {
             headerName: 'Description',
             width: 300,
             renderCell: ({ row }) => (
-                <span>{ row?.description ?? ""}</span>
+                <span>{row?.description ?? ""}</span>
             )
         },
         {
@@ -193,7 +194,7 @@ const Intro = () => {
                 const fetchParams = {
                     page: page + 1,
                     limit: rowsPerPage,
-                    type:'intro',
+                    type: 'intro',
                     ...(searchText && { search: searchText })
                 };
                 dispatch(DynamicContentsAction.getAll(fetchParams));
@@ -243,7 +244,7 @@ const Intro = () => {
 
     useEffect(() => {
         console.log("Selector data:", selector?.data);
-    },[selector])
+    }, [selector])
 
     return (
         <div className="">
@@ -272,13 +273,15 @@ const Intro = () => {
                             ),
                         }}
                     /> */}
-                    <button
-                        onClick={() => handleOpenDialog()}
-                        className='cursor-pointer flex gap-2 items-center rounded ring-2 ring-inset ring-blue-600/20 px-4 py-2.5 bg-slate-700 text-sm text-white disabled:ring-gray-300'
+                    <Button
+                        onClick={handleOpenDialog}
+                        variant="contained"
+                        color="primary"
+                        sx={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 1 }}
                     >
                         <Add fontSize='12px' />
                         Create
-                    </button>
+                    </Button>
                 </div>
             </div>
 
@@ -289,18 +292,18 @@ const Intro = () => {
                     rows={selector?.data?.data ?? []} // Empty for now since API is commented out
                     isLoading={selector?.isFetching}
                     emptyMessage="No screens found"
-                    // pagination={
-                    //     <TablePagination
-                    //         rowsPerPageOptions={[5, 10, 25]}
-                    //         component="div"
-                    //         count={0} // Set to 0 since API is commented out
-                    //         rowsPerPage={rowsPerPage}
-                    //         page={page}
-                    //         onPageChange={handleChangePage}
-                    //         onRowsPerPageChange={handleChangeRowsPerPage}
-                    //         className="border-t border-gray-200"
-                    //     />
-                    // }
+                // pagination={
+                //     <TablePagination
+                //         rowsPerPageOptions={[5, 10, 25]}
+                //         component="div"
+                //         count={0} // Set to 0 since API is commented out
+                //         rowsPerPage={rowsPerPage}
+                //         page={page}
+                //         onPageChange={handleChangePage}
+                //         onRowsPerPageChange={handleChangeRowsPerPage}
+                //         className="border-t border-gray-200"
+                //     />
+                // }
                 />
             </div>
             {dialogOpen && <ScreenContentDialog

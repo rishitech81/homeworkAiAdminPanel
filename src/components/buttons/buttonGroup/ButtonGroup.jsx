@@ -32,7 +32,7 @@ const CustomButtonGroup = ({ buttons, defaultSelectedIndex = 1, onButtonSelect }
     <div className="relative bg-gray-200 rounded-full p-[4px] inline-flex">
       {/* Background indicator */}
       <div 
-        className="absolute h-8 bg-white rounded-full"
+       className="absolute h-8 rounded-full  bg-gradient-to-r from-[#4793FF] to-[#FF7F23] "
         style={indicatorStyle}
       />
       
@@ -41,7 +41,7 @@ const CustomButtonGroup = ({ buttons, defaultSelectedIndex = 1, onButtonSelect }
         {buttons.map((buttonText, index) => (
           <button
             key={index}
-            className={`w-24 cursor-pointer button-group-button px-[12px] text-sm h-8 flex justify-center items-center rounded-md relative z-10 transition-colors duration-300 text-black`}
+            className={`w-24 cursor-pointer button-group-button px-[12px] text-sm h-8 flex justify-center items-center rounded-md relative z-10 transition-colors duration-300 ${index===selectedIndex?"text-white":"text-black"}`}
             onClick={() => handleButtonClick(index)}
           >
             {buttonText}
